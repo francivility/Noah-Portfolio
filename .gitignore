@@ -29,3 +29,5 @@ pnpm-debug.log*
 
 # Vercel build output / project link
 .vercel/
+
+.vercel

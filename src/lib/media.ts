@@ -12,6 +12,7 @@ import { getImage } from 'astro:assets';
 import { getCollection } from 'astro:content';
 import type { ImageMetadata } from 'astro';
 import path from 'node:path';
+import { readFile } from 'node:fs/promises';
 import exifr from 'exifr';
 
 type Mod = { default: ImageMetadata };
@@ -83,7 +84,10 @@ const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', '
 type Exif = { lines: string[]; taken?: string; camera?: string };
 async function readExif(globKey: string): Promise<Exif> {
   try {
-    const x = await exifr.parse(path.join(process.cwd(), globKey), {
+    // read the file ourselves: exifr's own file reading leaves a FileHandle open, which newer
+    // Node.js versions (26+) turn into a hard build error
+    const bytes = await readFile(path.join(process.cwd(), globKey));
+    const x = await exifr.parse(bytes, {
       pick: ['Make', 'Model', 'LensModel', 'FNumber', 'ExposureTime', 'ISO', 'FocalLength', 'DateTimeOriginal'],
       reviveValues: false, // keep the camera's own date string — no timezone guessing
     });
