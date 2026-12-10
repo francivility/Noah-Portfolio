@@ -64,6 +64,10 @@ html.ag-locked {
 .ag[data-phase='open'] .ag-flap {
   transform: perspective(1600px) rotateY(-165deg);
 }
+/* once the gallery is open the cover is not drawn at all — only album.photos are on screen */
+.ag[data-phase='open'] .ag-flap {
+  visibility: hidden;
+}
 .ag[data-phase='leave'] .ag-flap {
   transition: transform 0.72s cubic-bezier(0.45, 0, 0.25, 1);
 }

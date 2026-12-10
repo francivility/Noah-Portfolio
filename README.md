@@ -97,16 +97,18 @@ Each album runs from its strongest shot down to supporting and closing frames, j
 5. Ferris wheel (`05.png`, no EXIF)
 6. Visitors before a dark museum painting
 
-**Album 3 — Dallas Arboretum** (8 photos, rebuilt from exactly the set the client re-sent)
+**Album 3 — Dallas Arboretum** (8 photos, rebuilt from exactly the set the client sent; all landscape)
 
 0. "Dallas Arboretum — A Photography Series" title page (`00-title-page.jpg`, top of the gallery)
 1. Lighthouse sunset silhouettes (hero: cover and showcase background)
-2. Skateboarders passing a shop window
-3. Airport lounge
+2. Airport lounge (4:3)
+3. Skateboarders passing a shop window
 4. Harbor District homes at golden hour
-5. Ducks on the water beneath the bridge
-6. Two figures at sunset by the power lines
+5. Two figures at sunset by the power lines (4:3)
+6. Ducks on the water beneath the bridge
 7. Basketball at dusk
+
+None of the Dallas photos are portrait, so the rhythm alternates the six wide 16:9 frames with the two squarer 4:3 frames (wide, wide, 4:3, repeated).
 
 No locations are set for Manila Landscape or Dallas Arboretum because none were provided. Dates and camera names come from each photo's EXIF data.
 
