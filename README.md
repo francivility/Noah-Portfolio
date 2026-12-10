@@ -100,10 +100,10 @@ Each album runs from its strongest shot down to supporting and closing frames, j
 **Album 3 — Dallas Arboretum** (8 photos, rebuilt from exactly the set the client sent; all landscape)
 
 0. "Dallas Arboretum — A Photography Series" title page (`00-title-page.jpg`, top of the gallery)
-1. Lighthouse sunset silhouettes (hero: cover and showcase background)
+1. Waterfront houses at sunset (Harbor District)
 2. Airport lounge (4:3)
-3. Skateboarders passing a shop window
-4. Harbor District homes at golden hour
+3. Lighthouse sunset silhouettes (hero: cover and showcase background; appears once in the gallery)
+4. Skateboarders passing a shop window
 5. Two figures at sunset by the power lines (4:3)
 6. Ducks on the water beneath the bridge
 7. Basketball at dusk
