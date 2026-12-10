@@ -100,6 +100,46 @@ export const languages = [
   { name: 'Filipino', level: 'Fluent' },
 ];
 
+/** Photographer identity — location provided by the client; roles taken from the resume. */
+export const photographer = {
+  headline: 'Photographer based in Sorsogon City',
+  roles: [
+    { role: 'Photographer', org: 'Photography Club, Philippine Science High School System', date: 'SY 2024–2025' },
+    { role: 'Photographer and Coordinator', org: 'Gawad Kalinga Outreach Program', date: 'December 2024' },
+    { role: 'Documentation Committee Co-Head', org: 'Student Government, Philippine Science High School System', date: 'SY 2024–2025' },
+    { role: 'Documentation Committee Head', org: 'Batch Council, Philippine Science High School System', date: 'SY 2023–2024' },
+  ],
+};
+
+/** Organizations & affiliations (from the resume; photography/documentation roles live in `photographer`). */
+export const organizations = [
+  { name: 'Philippine Red Cross – Sorsogon Chapter', role: 'Member', date: '2026–Present' },
+  { name: 'Philippine Nursing Students Association – Sorsogon State University Chapter', role: 'Member', date: '2026–Present' },
+  { name: 'History Club, Philippine Science High School System', role: 'Secretary', date: 'SY 2023–2024' },
+];
+
+/** Education (from the resume). */
+export const schooling = [
+  {
+    degree: 'Bachelor of Science in Nursing',
+    school: 'Sorsogon State University',
+    place: 'Sorsogon City',
+    date: 'Expected graduation May 2029',
+    highlights: [] as string[],
+  },
+  {
+    degree: 'High School Diploma',
+    school: 'Philippine Science High School – Bicol',
+    place: 'Goa, Camarines Sur',
+    date: 'May 2025',
+    highlights: [
+      'PSHS Scholarship Recipient',
+      'Thesis — Abaca (Musa textilis) Cellulose-Based Hydrogels for Agricultural Applications',
+      'Chung Ling International Cultural Exchange Programme 2023 — Best Performance Award Recipient',
+    ],
+  },
+];
+
 export const volunteer = ['Photographer and Coordinator, Gawad Kalinga Outreach Program (December 2024)'];
 
 export const nav = [

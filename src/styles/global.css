@@ -10,97 +10,99 @@
 /* ------------------------------------------------------------------ */
 /*  Design tokens                                                     */
 /* ------------------------------------------------------------------ */
-/* Palette — strictly light & dark shades of GREEN and YELLOW, with off-white and deep forest-green
-   text. (The album reader uses its own neutral black/white palette — see books.css.) */
+/* Palette — cool, muted greens only (evergreen / spruce / eucalyptus / sage) + crisp off-white and
+   deep forest-green text. Yellow (--sun) is an ISOLATED micro-accent: thin borders, dots, active
+   badges, hover highlights — never blended with green, never a glow or overlay.
+   (The album reader has its own neutral black/white palette — see books.css.) */
 :root,
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --bg: #07140d; /* deep forest */
-  --bg-2: #0b1d13;
-  --bg-3: #10271a;
-  --ink: #f3fbf0; /* crisp off-white */
-  --ink-soft: rgb(243 251 240 / 0.78);
-  --ink-mute: rgb(243 251 240 / 0.54);
-  --line: rgb(220 245 210 / 0.12);
-  --line-strong: rgb(220 245 210 / 0.2);
+  --bg: #0d1512; /* deep evergreen charcoal */
+  --bg-2: #111c17;
+  --bg-3: #16241e;
+  --ink: #f1f5f2;
+  --ink-soft: rgb(241 245 242 / 0.78);
+  --ink-mute: rgb(241 245 242 / 0.54);
+  --line: rgb(222 236 228 / 0.12);
+  --line-strong: rgb(222 236 228 / 0.2);
 
-  --glass: rgb(18 48 30 / 0.5);
-  --glass-strong: rgb(11 32 20 / 0.76);
-  --glass-border: rgb(220 245 210 / 0.13);
-  --glass-glow: inset 0 1px 0 rgb(240 255 230 / 0.09), inset 0 0 48px rgb(185 242 124 / 0.04);
+  --glass: rgb(24 38 31 / 0.55);
+  --glass-strong: rgb(16 27 22 / 0.8);
+  --glass-border: rgb(222 236 228 / 0.12);
+  --glass-glow: inset 0 1px 0 rgb(240 248 243 / 0.07), inset 0 0 48px rgb(156 199 177 / 0.04);
   --glass-shadow: 0 24px 60px -20px rgb(0 0 0 / 0.6);
-  --surface: #0f2618;
-  --surface-2: #163322;
+  --surface: #14201a; /* cool dark spruce */
+  --surface-2: #1a2a22;
 
-  --mint: #8ff0b8; /* mint green */
-  --emerald: #2e9e5b; /* forest green */
-  --leaf: #b9f27c; /* luminous light green */
-  --lime: #e6f59a; /* soft pale yellow-green */
-  --sun: #f7e35a; /* bright yellow */
-  --sun-ink: #f7e35a; /* yellow used as text */
-  --hl-a: #f7e35a;
-  --hl-b: #b9f27c;
-  --fog: rgb(185 242 160 / 0.14);
+  --mint: #9cc7b1; /* misty eucalyptus */
+  --emerald: #3f7a5e; /* cool pine */
+  --leaf: #b7d2c3; /* soft cool sage */
+  --lime: #7fa894; /* muted sage-green (no yellow) */
+  --sun: #e8d45c; /* yellow — micro-accents only */
+  --sun-ink: #e8d45c;
+  --hl-a: #cfe4d6;
+  --hl-b: #9cc7b1;
+  --fog: rgb(183 210 195 / 0.12);
 
-  --btn-ink: #07140d;
-  --btn-bg: linear-gradient(135deg, #fff6b0 0%, #f7e35a 35%, #b9f27c 75%, #8ff0b8 100%);
+  --btn-ink: #0d1512;
+  --btn-bg: #eef5f0;
 
-  --clover-a: #d4f7b0;
-  --clover-b: #2e9e5b;
-  --clover-vein: rgb(7 20 13 / 0.35);
-  --clover-core: #f7e35a;
+  --clover-a: #cfe4d6;
+  --clover-b: #3f7a5e;
+  --clover-vein: rgb(13 21 18 / 0.35);
+  --clover-core: #e8d45c;
 
-  --hill-1: #12341f;
-  --hill-2: #0d2918;
-  --hill-3: #0a2013;
-  --hill-4: #06160d;
-  --sky-top: #07140d;
-  --sky-bottom: #10301d;
+  --hill-1: #16261e;
+  --hill-2: #12201a;
+  --hill-3: #0f1b16;
+  --hill-4: #0b1411;
+  --sky-top: #0d1512;
+  --sky-bottom: #15241d;
 }
 
 :root[data-theme="light"] {
   color-scheme: light;
-  --bg: #f8fcf3; /* crisp green-white */
-  --bg-2: #eef7e6;
-  --bg-3: #e2f0d6;
-  --ink: #0b2e1a; /* deep forest-green text */
-  --ink-soft: rgb(11 46 26 / 0.78);
-  --ink-mute: rgb(11 46 26 / 0.56);
-  --line: rgb(11 46 26 / 0.11);
-  --line-strong: rgb(11 46 26 / 0.2);
+  --bg: #f5f8f6; /* crisp misty white */
+  --bg-2: #ebf1ed;
+  --bg-3: #e0e9e3;
+  --ink: #12301f; /* deep forest-green text */
+  --ink-soft: rgb(18 48 31 / 0.78);
+  --ink-mute: rgb(18 48 31 / 0.56);
+  --line: rgb(18 48 31 / 0.11);
+  --line-strong: rgb(18 48 31 / 0.2);
 
-  --glass: rgb(255 255 255 / 0.62);
-  --glass-strong: rgb(255 255 255 / 0.8);
+  --glass: rgb(255 255 255 / 0.66);
+  --glass-strong: rgb(255 255 255 / 0.82);
   --glass-border: rgb(255 255 255 / 0.85);
   --glass-glow: inset 0 1px 0 rgb(255 255 255 / 0.95), inset 0 0 40px rgb(255 255 255 / 0.4);
-  --glass-shadow: 0 24px 60px -24px rgb(20 70 35 / 0.2);
+  --glass-shadow: 0 24px 60px -24px rgb(18 48 31 / 0.18);
   --surface: #ffffff;
-  --surface-2: #f2f9ec;
+  --surface-2: #f0f5f2;
 
-  --mint: #1f7a45;
-  --emerald: #2e9e5b;
-  --leaf: #3f8f2f;
-  --lime: #6f9a12;
-  --sun: #f2d72e; /* yellow for fills, glows and badges */
-  --sun-ink: #1d5e2f; /* readable text next to yellow */
-  --hl-a: #2f8a2a;
-  --hl-b: #1f7a45;
-  --fog: rgb(255 255 245 / 0.6);
+  --mint: #2f6b4f; /* cool pine */
+  --emerald: #3f7a5e;
+  --leaf: #4e7f68; /* eucalyptus */
+  --lime: #6b9481; /* soft cool sage */
+  --sun: #e6cc32; /* yellow — micro-accents only */
+  --sun-ink: #12301f; /* text next to yellow stays deep green for contrast */
+  --hl-a: #2f6b4f;
+  --hl-b: #4e7f68;
+  --fog: rgb(245 249 247 / 0.6);
 
-  --btn-ink: #fdfff5;
-  --btn-bg: linear-gradient(135deg, #0b2e1a 0%, #1f6b3d 60%, #2e9e5b 100%);
+  --btn-ink: #f5f8f6;
+  --btn-bg: #2f6b4f;
 
-  --clover-a: #6fcf7a;
-  --clover-b: #1f6b3d;
+  --clover-a: #8fb3a1;
+  --clover-b: #2f6b4f;
   --clover-vein: rgb(255 255 255 / 0.45);
-  --clover-core: #f2d72e;
+  --clover-core: #e6cc32;
 
-  --hill-1: #dff0cf;
-  --hill-2: #c4e3ad;
-  --hill-3: #a2cf86;
-  --hill-4: #7cb565;
-  --sky-top: #f8fcf3;
-  --sky-bottom: #eef8dc;
+  --hill-1: #e4ece7;
+  --hill-2: #d2e0d7;
+  --hill-3: #bccfc3;
+  --hill-4: #a3bcae;
+  --sky-top: #f5f8f6;
+  --sky-bottom: #e6eee9;
 }
 
 @theme inline {
@@ -243,8 +245,7 @@ html.theme-vt::view-transition-new(root) {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  opacity: 0.07;
-  mix-blend-mode: overlay;
+  opacity: 0.035; /* plain alpha (no blend mode): stays GPU-cheap on phones */
   background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
 }
 

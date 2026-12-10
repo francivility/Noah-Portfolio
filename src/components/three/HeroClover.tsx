@@ -134,8 +134,8 @@ function smallCloverGeometry() {
 }
 
 const FIELD_COLORS: Record<ThemeName, string[]> = {
-  dark: ['#8ff0b8', '#b9f27c', '#f7e35a', '#e6f59a', '#2e9e5b'], // mint, light green, yellow, pale yellow, forest
-  light: ['#2e9e5b', '#5fb83a', '#f2d72e', '#c9e35a', '#1f6b3d'],
+  dark: ['#9cc7b1', '#b7d2c3', '#7fa894', '#d6e6dc', '#3f7a5e'], // eucalyptus, sage, muted sage, pale sage, pine
+  light: ['#3f7a5e', '#5e8f77', '#2f6b4f', '#8fb3a1', '#4e7f68'],
 };
 
 type Seed = { x: number; y: number; z: number; s: number; ph: number; rx: number; ry: number; rz: number; speed: number; vx: number; vy: number };
@@ -195,7 +195,7 @@ function CloverField({ count, theme, input, reduced }: { count: number; theme: T
     const m = mesh.current;
     if (!m) return;
     const palette = FIELD_COLORS[theme];
-    const glow = theme === 'dark' ? ['#a8ffcf', '#d2ff9a', '#fff38a', '#f2ffb8', '#5fd88f'] : ['#3fbf6a', '#7fd14f', '#f2d72e', '#c9e35a', '#2e9e5b'];
+    const glow = theme === 'dark' ? ['#b9d8c8', '#c7ddd0', '#e2eee7', '#9cc7b1', '#8fb3a1'] : ['#4f8a6c', '#6f9a85', '#8fb3a1', '#5e8f77', '#3f7a5e'];
     const c = new THREE.Color();
     seeds.forEach((_, i) => {
       m.setColorAt(i, c.set(palette[i % palette.length]));
@@ -287,7 +287,7 @@ function CloverField({ count, theme, input, reduced }: { count: number; theme: T
           roughness={0.35}
           metalness={0.05}
           side={THREE.DoubleSide}
-          emissive={dark ? '#1f5a35' : '#3fbf6a'}
+          emissive={dark ? '#1f5a35' : '#4f8a6c'}
           emissiveIntensity={dark ? 0.4 : 0.12}
         />
       </instancedMesh>
@@ -301,12 +301,12 @@ function Lighting({ theme }: { theme: ThemeName }) {
     <>
       <ambientLight intensity={dark ? 0.45 : 0.85} />
       <directionalLight position={[-4, 5, 5]} intensity={dark ? 1.6 : 2.2} color="#fdfff0" />
-      <spotLight position={[2, 3, -6]} angle={0.6} penumbra={1} intensity={dark ? 60 : 30} color="#8ff0b8" />
-      <pointLight position={[-3, -2, -3]} intensity={dark ? 18 : 8} color="#f7e35a" />
+      <spotLight position={[2, 3, -6]} angle={0.6} penumbra={1} intensity={dark ? 60 : 30} color="#9cc7b1" />
+      <pointLight position={[-3, -2, -3]} intensity={dark ? 18 : 8} color="#9cc7b1" />
       <Environment resolution={128} frames={1}>
         <Lightformer form="rect" intensity={2.2} position={[0, 5, -4]} scale={[10, 4, 1]} color="#f4fff0" />
-        <Lightformer form="ring" intensity={3} position={[-5, 1, 3]} scale={3} color="#fff38a" />
-        <Lightformer form="rect" intensity={1.6} position={[5, -1, 1]} rotation-y={-Math.PI / 2} scale={[8, 3, 1]} color="#b9f27c" />
+        <Lightformer form="ring" intensity={3} position={[-5, 1, 3]} scale={3} color="#f4f7f5" />
+        <Lightformer form="rect" intensity={1.6} position={[5, -1, 1]} rotation-y={-Math.PI / 2} scale={[8, 3, 1]} color="#b7d2c3" />
       </Environment>
     </>
   );

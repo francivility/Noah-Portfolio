@@ -39,9 +39,10 @@ const DEW: Array<[leaf: number, x: number, y: number, r: number]> = [
   [4, -0.2, 0.66, 0.05],
 ];
 
-const PALETTE: Record<ThemeName, { shell: string; core: string; emissive: string; stem: string; heart: string }> = {
-  dark: { shell: '#c8f7c0', core: '#14683a', emissive: '#2e9e5b', stem: '#1f7a45', heart: '#f7e35a' },
-  light: { shell: '#eefee6', core: '#1f8a4c', emissive: '#3fbf6a', stem: '#2a7d47', heart: '#f2d72e' },
+// heart = tiny yellow centre bead (isolated accent); veins stay pale green — no yellow on the leaves
+const PALETTE: Record<ThemeName, { shell: string; core: string; emissive: string; stem: string; heart: string; vein: string }> = {
+  dark: { shell: '#dcebe2', core: '#3f7a5e', emissive: '#5e8f77', stem: '#3f6e57', heart: '#e8d45c', vein: '#e2eee7' },
+  light: { shell: '#eef5f0', core: '#2f6b4f', emissive: '#4f8a6c', stem: '#3f6e57', heart: '#e6cc32', vein: '#f5f8f6' },
 };
 
 export function CloverSculpture({ theme }: { theme: ThemeName }) {
@@ -100,21 +101,21 @@ export function CloverSculpture({ theme }: { theme: ThemeName }) {
             <meshStandardMaterial
               color={c.core}
               emissive={c.emissive}
-              emissiveIntensity={theme === 'dark' ? 0.3 : 0.2}
+              emissiveIntensity={theme === 'dark' ? 0.42 : 0.2}
               roughness={0.35}
               metalness={0.1}
               side={THREE.DoubleSide}
             />
           </mesh>
           <mesh geometry={veinGeo} renderOrder={2}>
-            <meshStandardMaterial color={c.heart} emissive={c.heart} emissiveIntensity={0.25} roughness={0.3} />
+            <meshStandardMaterial color={c.vein} emissive={c.vein} emissiveIntensity={0.2} roughness={0.3} />
           </mesh>
           {/* glass shell */}
           <mesh geometry={shellGeo} renderOrder={3}>
             <meshPhysicalMaterial
               color={c.shell}
               transparent
-              opacity={theme === 'dark' ? 0.32 : 0.42}
+              opacity={theme === 'dark' ? 0.4 : 0.42}
               roughness={0.04}
               metalness={0}
               clearcoat={1}

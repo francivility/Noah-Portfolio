@@ -17,6 +17,12 @@ const albums = defineCollection({
     title: z.string(),
     order: z.number().default(0),
     cover: z.string().optional(),
+    /** Where the album was shot — only as provided by the client / the album itself. */
+    location: z.string().optional(),
+    /** Optional category tag (e.g. Places, Events, Days) — only if the client provides one. */
+    category: z.string().optional(),
+    /** Photo used as the full-bleed showcase backdrop (defaults to the cover). */
+    backdrop: z.string().optional(),
   }),
 });
 

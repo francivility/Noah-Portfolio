@@ -48,7 +48,7 @@ const flies = Array.from({ length: 22 }, () => ({
       ) : (
         <>
           <div class="absolute inset-0 bg-gradient-to-b from-[var(--bg)] to-[var(--sky-bottom)]" />
-          <div class="absolute top-[18%] left-[70%] size-[36vw] max-w-[480px] -translate-x-1/2 rounded-full bg-[var(--sun)] opacity-[0.12] blur-[90px]" />
+          <div class="absolute top-[18%] left-[70%] size-[36vw] max-w-[480px] -translate-x-1/2 rounded-full bg-[var(--mint)] opacity-[0.08] blur-[90px]" />
           <svg class="absolute inset-x-0 bottom-0 h-full w-full" viewBox="0 0 1600 600" preserveAspectRatio="xMidYMax slice">
             {hills.map((d, i) => (
               <g data-parallax={(0.03 + i * 0.04).toFixed(2)}>
@@ -133,16 +133,16 @@ const flies = Array.from({ length: 22 }, () => ({
     width: var(--s);
     height: var(--s);
     border-radius: 999px;
-    background: #fffbc2;
+    background: #eef5f0;
     box-shadow:
-      0 0 8px 2px rgb(247 227 90 / 0.8),
-      0 0 22px 6px rgb(185 242 124 / 0.3);
+      0 0 8px 2px rgb(207 228 214 / 0.75),
+      0 0 22px 6px rgb(183 210 195 / 0.3);
     animation: firefly var(--d) ease-in-out infinite;
     opacity: 0;
   }
   :global([data-theme='light']) .firefly {
-    background: #8fd14f;
-    box-shadow: 0 0 8px 2px rgb(242 215 46 / 0.5);
+    background: #7aa58f;
+    box-shadow: 0 0 8px 2px rgb(78 127 104 / 0.4);
   }
   @keyframes firefly {
     0%,

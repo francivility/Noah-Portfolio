@@ -1,0 +1,129 @@
+---
+/**
+ * Visual-storytelling statistics strip (between the hero and the Top 3 Albums).
+ * Every number is COMPUTED from real data — nothing typed in by hand:
+ *   albums / photographs / locations → the album collection + its photos
+ *   roles                            → photography & documentation roles on the resume
+ * Numbers count up once when the strip scrolls into view.
+ */
+import { getAlbums } from '../lib/media';
+import { photographer } from '../data/site';
+
+const albums = await getAlbums();
+const stats = [
+  { value: albums.length, label: albums.length === 1 ? 'Album' : 'Albums' },
+  { value: albums.reduce((n, a) => n + a.photos.length, 0), label: 'Photographs' },
+  { value: new Set(albums.map((a) => a.location).filter(Boolean)).size, label: 'Locations documented' },
+  { value: photographer.roles.length, label: 'Photography & documentation roles' },
+];
+---
+
+<section class="stats relative px-4 py-14 sm:py-16" aria-label="Visual storytelling in numbers">
+  <div class="stats-strip mx-auto max-w-6xl" data-reveal data-stats>
+    {
+      stats.map((s) => (
+        <div class="stat">
+          <p class="stat-value" data-count={s.value}>
+            {String(s.value).padStart(2, '0')}
+          </p>
+          <p class="stat-label">
+            <span class="stat-dot" aria-hidden="true" />
+            {s.label}
+          </p>
+        </div>
+      ))
+    }
+  </div>
+</section>
+
+<style>
+  .stats-strip {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    border-radius: 28px;
+    border: 1px solid var(--line);
+    background: linear-gradient(165deg, var(--surface-2), var(--surface));
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.05),
+      0 24px 50px -32px rgb(0 0 0 / 0.6);
+    overflow: hidden;
+  }
+  @media (min-width: 900px) {
+    .stats-strip {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+  .stat {
+    position: relative;
+    padding: 1.6rem 1.4rem 1.5rem;
+    border-bottom: 1px solid var(--line);
+  }
+  .stat:nth-child(odd) {
+    border-right: 1px solid var(--line);
+  }
+  @media (min-width: 900px) {
+    .stat {
+      padding: 2rem 2rem 1.8rem;
+      border-bottom: 0;
+      border-right: 1px solid var(--line);
+    }
+    .stat:last-child {
+      border-right: 0;
+    }
+  }
+  .stat-value {
+    font-size: clamp(2.6rem, 6vw, 4.2rem);
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.04em;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink);
+  }
+  .stat-label {
+    margin-top: 0.7rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+  }
+  .stat-dot {
+    width: 6px;
+    height: 6px;
+    flex-shrink: 0;
+    border-radius: 999px;
+    background: var(--sun); /* isolated yellow indicator dot */
+  }
+</style>
+
+<script>
+  // Count-up once when the strip becomes visible (respects reduced motion).
+  function setup() {
+    const strip = document.querySelector<HTMLElement>('[data-stats]');
+    if (!strip || strip.dataset.bound) return;
+    strip.dataset.bound = '1';
+    const els = Array.from(strip.querySelectorAll<HTMLElement>('[data-count]'));
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    els.forEach((el) => (el.textContent = '00'));
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (!e.isIntersecting) return;
+        io.disconnect();
+        const t0 = performance.now();
+        const tick = (now: number) => {
+          const k = Math.min(1, (now - t0) / 1400);
+          const ease = 1 - Math.pow(1 - k, 3);
+          els.forEach((el) => (el.textContent = String(Math.round(Number(el.dataset.count) * ease)).padStart(2, '0')));
+          if (k < 1) requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+      },
+      { threshold: 0.4 },
+    );
+    io.observe(strip);
+  }
+  document.addEventListener('astro:page-load', setup);
+</script>

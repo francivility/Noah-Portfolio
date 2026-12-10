@@ -1,5 +1,7 @@
 {
   "title": "LAGUNA BEACH",
   "order": 1,
-  "cover": "cover.jpg"
+  "cover": "cover.jpg",
+  "location": "Laguna Beach, California",
+  "backdrop": "04.jpg"
 }

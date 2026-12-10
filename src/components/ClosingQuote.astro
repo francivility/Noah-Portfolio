@@ -4,7 +4,7 @@
  * Depth layers (back → front): glowing light orbs, rotating botanical clover geometry, the glass
  * quote panel, then floating glass prisms / clovers / leaves. The whole rig tilts with the
  * mouse or a touch-drag, shifts with scroll, and idles with a slow sway.
- * Palette: strictly light & dark greens and yellows.
+ * Palette: cool muted greens; yellow only as isolated accents (thin edge, rule lines, one dot).
  */
 import CloverMark from './CloverMark.astro';
 import { leafPath } from '../lib/clover';
@@ -84,16 +84,16 @@ const big = leafPath(44);
     inset: -12% -6%;
     pointer-events: none;
     background:
-      radial-gradient(40% 55% at 28% 40%, rgb(247 227 90 / 0.28), transparent 70%),
-      radial-gradient(45% 60% at 72% 60%, rgb(143 240 184 / 0.26), transparent 70%),
-      radial-gradient(30% 40% at 55% 20%, rgb(185 242 124 / 0.2), transparent 70%);
+      radial-gradient(40% 55% at 28% 40%, rgb(207 228 214 / 0.16), transparent 70%),
+      radial-gradient(45% 60% at 72% 60%, rgb(156 199 177 / 0.26), transparent 70%),
+      radial-gradient(30% 40% at 55% 20%, rgb(183 210 195 / 0.2), transparent 70%);
     filter: blur(18px);
     animation: glow-breathe 7s ease-in-out infinite;
   }
   :global([data-theme='light']) .sig-glow {
     background:
-      radial-gradient(40% 55% at 28% 40%, rgb(242 215 46 / 0.32), transparent 70%),
-      radial-gradient(45% 60% at 72% 60%, rgb(63 191 106 / 0.22), transparent 70%);
+      radial-gradient(40% 55% at 28% 40%, rgb(156 199 177 / 0.28), transparent 70%),
+      radial-gradient(45% 60% at 72% 60%, rgb(78 127 104 / 0.18), transparent 70%);
   }
   .sig-geo {
     position: absolute;
@@ -126,23 +126,24 @@ const big = leafPath(44);
     border-radius: 36px;
     text-align: center;
     background:
-      linear-gradient(140deg, rgb(185 242 124 / 0.14), rgb(247 227 90 / 0.07) 45%, rgb(143 240 184 / 0.1)),
-      rgb(9 30 18 / 0.72);
-    border: 1px solid rgb(230 245 154 / 0.28);
+      linear-gradient(140deg, rgb(183 210 195 / 0.12), rgb(207 228 214 / 0.04) 45%, rgb(156 199 177 / 0.1)),
+      rgb(13 24 19 / 0.74);
+    border: 1px solid rgb(214 230 220 / 0.22);
+    outline: 1px solid rgb(232 212 92 / 0.55); /* crisp thin yellow accent edge */
+    outline-offset: 7px;
     box-shadow:
-      inset 0 1px 0 rgb(255 255 230 / 0.18),
-      inset 0 0 60px rgb(185 242 124 / 0.08),
-      0 0 40px -6px rgb(247 227 90 / 0.25),
+      inset 0 1px 0 rgb(240 248 243 / 0.18),
+      inset 0 0 60px rgb(183 210 195 / 0.08),
       0 40px 80px -30px rgb(0 0 0 / 0.7);
   }
   :global([data-theme='light']) .sig-glass {
     background:
-      linear-gradient(140deg, rgb(185 242 124 / 0.22), rgb(255 246 176 / 0.35) 45%, rgb(143 240 184 / 0.18)),
+      linear-gradient(140deg, rgb(183 210 195 / 0.22), rgb(240 246 242 / 0.35) 45%, rgb(156 199 177 / 0.18)),
       rgb(255 255 255 / 0.82);
-    border-color: rgb(63 143 47 / 0.25);
+    border-color: rgb(78 127 104 / 0.25);
+    outline-color: rgb(230 204 50 / 0.8);
     box-shadow:
       inset 0 1px 0 #fff,
-      0 0 40px -8px rgb(242 215 46 / 0.4),
       0 36px 70px -32px rgb(20 70 35 / 0.35);
   }
   .sig-glass::before {
@@ -152,7 +153,7 @@ const big = leafPath(44);
     inset: 0;
     border-radius: inherit;
     pointer-events: none;
-    background: linear-gradient(calc(110deg + var(--ry) * 2), transparent 30%, rgb(255 255 220 / 0.1) 48%, transparent 62%);
+    background: linear-gradient(calc(110deg + var(--ry) * 2), transparent 30%, rgb(240 248 243 / 0.1) 48%, transparent 62%);
   }
   .sig-orn {
     display: flex;
@@ -163,7 +164,8 @@ const big = leafPath(44);
   .sig-orn span {
     height: 1px;
     width: clamp(2.5rem, 12vw, 7rem);
-    background: linear-gradient(90deg, transparent, var(--sun));
+    background: var(--sun); /* thin isolated yellow rule */
+    opacity: 0.85;
   }
   .sig-orn span:last-child {
     transform: scaleX(-1);
@@ -177,7 +179,6 @@ const big = leafPath(44);
     letter-spacing: -0.01em;
     text-wrap: balance;
     color: var(--ink);
-    text-shadow: 0 0 28px rgb(247 227 90 / 0.18);
   }
   .sig-cap {
     margin-top: 1.6rem;
@@ -213,43 +214,43 @@ const big = leafPath(44);
     height: 2.6rem;
     border-radius: 0.7rem;
     rotate: 45deg;
-    background: linear-gradient(135deg, rgb(255 246 176 / 0.55), rgb(247 227 90 / 0.12));
-    border: 1px solid rgb(255 246 176 / 0.6);
+    background: linear-gradient(135deg, rgb(207 228 214 / 0.4), rgb(156 199 177 / 0.08));
+    border: 1px solid rgb(232 212 92 / 0.9); /* glass prism with a crisp yellow edge */
     box-shadow:
-      0 0 24px rgb(247 227 90 / 0.45),
-      inset 0 1px 0 rgb(255 255 255 / 0.5);
+      0 0 22px rgb(156 199 177 / 0.35),
+      inset 0 1px 0 rgb(255 255 255 / 0.45);
   }
   .prism-g {
     width: 1.7rem;
     height: 1.7rem;
-    background: linear-gradient(135deg, rgb(185 242 124 / 0.55), rgb(143 240 184 / 0.12));
-    border-color: rgb(212 247 176 / 0.6);
-    box-shadow: 0 0 20px rgb(143 240 184 / 0.45);
+    background: linear-gradient(135deg, rgb(183 210 195 / 0.55), rgb(156 199 177 / 0.12));
+    border-color: rgb(211 230 218 / 0.6);
+    box-shadow: 0 0 20px rgb(156 199 177 / 0.45);
   }
   .orb {
     width: 0.9rem;
     height: 0.9rem;
     border-radius: 999px;
-    background: #fffbc2;
-    box-shadow:
-      0 0 12px 3px rgb(247 227 90 / 0.8),
-      0 0 30px 8px rgb(185 242 124 / 0.35);
+    width: 0.55rem;
+    height: 0.55rem;
+    background: var(--sun); /* small solid yellow indicator dot — no glow */
+    box-shadow: none;
   }
   .orb-g {
     width: 0.6rem;
     height: 0.6rem;
-    background: #d4f7b0;
-    box-shadow: 0 0 12px 3px rgb(143 240 184 / 0.8);
+    background: #d3e6da;
+    box-shadow: 0 0 12px 3px rgb(156 199 177 / 0.8);
   }
   .fl-mint {
     color: var(--mint);
-    filter: drop-shadow(0 0 10px rgb(143 240 184 / 0.6));
+    filter: drop-shadow(0 0 10px rgb(156 199 177 / 0.6));
   }
   .fl-leaf {
     width: 2.4rem;
     height: 2.4rem;
     fill: var(--leaf);
-    filter: drop-shadow(0 0 10px rgb(185 242 124 / 0.6));
+    filter: drop-shadow(0 0 10px rgb(183 210 195 / 0.6));
   }
   @keyframes glow-breathe {
     50% {

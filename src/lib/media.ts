@@ -41,6 +41,9 @@ export interface BookPhoto {
   alt: string;
   /** Lines built only from EXIF data present in the file. */
   exif: string[];
+  /** Capture date (YYYY-MM-DD) and camera model, from EXIF when present. */
+  taken?: string;
+  camera?: string;
 }
 
 export interface BookAlbum {
@@ -48,17 +51,26 @@ export interface BookAlbum {
   title: string;
   cover: BookPhoto;
   photos: BookPhoto[];
+  /** full-bleed backdrop photo for the homepage showcase */
+  backdrop: BookPhoto;
+  location?: string;
+  category?: string;
+  /** e.g. "Dec 2024 – Jul 2025" — derived from the photos' EXIF capture dates */
+  dateRange?: string;
+  /** distinct camera models found in the photos' EXIF */
+  cameras: string[];
 }
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
-async function readExif(globKey: string): Promise<string[]> {
+type Exif = { lines: string[]; taken?: string; camera?: string };
+async function readExif(globKey: string): Promise<Exif> {
   try {
     const x = await exifr.parse(path.join(process.cwd(), globKey), {
       pick: ['Make', 'Model', 'LensModel', 'FNumber', 'ExposureTime', 'ISO', 'FocalLength', 'DateTimeOriginal'],
       reviveValues: false, // keep the camera's own date string — no timezone guessing
     });
-    if (!x) return [];
+    if (!x) return { lines: [] };
     const lines: string[] = [];
     const make = String(x.Make ?? '').trim();
     const model = String(x.Model ?? '').trim();
@@ -76,9 +88,9 @@ async function readExif(globKey: string): Promise<string[]> {
     if (exp.length) lines.push(exp.join(' · '));
     const m = /^(\d{4}):(\d{2}):(\d{2})/.exec(String(x.DateTimeOriginal ?? ''));
     if (m) lines.push(`${MONTHS[+m[2] - 1]} ${+m[3]}, ${m[1]}`);
-    return lines;
+    return { lines, taken: m ? `${m[1]}-${m[2]}-${m[3]}` : undefined, camera: camera || undefined };
   } catch {
-    return [];
+    return { lines: [] };
   }
 }
 
@@ -90,7 +102,7 @@ async function toPhoto(key: string, alt: string): Promise<BookPhoto> {
     getImage({ src: meta, width: 48, format: 'webp', quality: 50 }),
     readExif(key),
   ]);
-  return { src: page.src, full: full.src, tiny: tiny.src, width: meta.width, height: meta.height, alt, exif };
+  return { src: page.src, full: full.src, tiny: tiny.src, width: meta.width, height: meta.height, alt, exif: exif.lines, taken: exif.taken, camera: exif.camera };
 }
 
 let cache: Promise<BookAlbum[]> | null = null;
@@ -99,7 +111,7 @@ export function getAlbums(): Promise<BookAlbum[]> {
   cache ??= getCollection('albums').then(async (entries) => {
     const sorted = entries.sort((a, b) => a.data.order - b.data.order || a.id.localeCompare(b.id));
     const books = await Promise.all(
-      sorted.map(async (entry) => {
+      sorted.map(async (entry): Promise<BookAlbum | null> => {
         const prefix = `/src/assets/albums/${entry.id}/`;
         const keys = Object.keys(albumFiles).filter((k) => k.startsWith(prefix)).sort(byName);
         if (!keys.length) return null; // folder still empty → album not shown
@@ -110,7 +122,13 @@ export function getAlbums(): Promise<BookAlbum[]> {
           toPhoto(coverKey, `${title} — cover`),
           ...pageKeys.map((k, i) => toPhoto(k, `${title} — photo ${i + 1} of ${pageKeys.length}`)),
         ]);
-        return { slug: entry.id, title, cover, photos } satisfies BookAlbum;
+        const dates = photos.map((p) => p.taken).filter((d): d is string => !!d).sort();
+        const fmt = (d: string) => `${MONTHS[+d.slice(5, 7) - 1]} ${d.slice(0, 4)}`;
+        const dateRange = dates.length ? (fmt(dates[0]) === fmt(dates[dates.length - 1]) ? fmt(dates[0]) : `${fmt(dates[0])} – ${fmt(dates[dates.length - 1])}`) : undefined;
+        const cameras = [...new Set(photos.map((p) => p.camera).filter((c): c is string => !!c))];
+        const bdIdx = entry.data.backdrop ? pageKeys.findIndex((k) => path.posix.basename(k) === entry.data.backdrop) : -1;
+        const backdrop = bdIdx >= 0 ? photos[bdIdx] : cover;
+        return { slug: entry.id, title, cover, photos, backdrop, location: entry.data.location, category: entry.data.category, dateRange, cameras };
       }),
     );
     return books.filter((b): b is BookAlbum => b !== null);

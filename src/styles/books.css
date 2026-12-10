@@ -8,8 +8,9 @@
 /* ---------------- shelf book ---------------- */
 .shelf-book,
 .shelf-slot {
-  --w: clamp(210px, 62vw, 280px);
-  --h: calc(var(--w) * 1.25);
+  /* landscape book proportions (wider than tall) */
+  --w: clamp(250px, 80vw, 360px);
+  --h: calc(var(--w) * 0.72);
 }
 .shelf-book {
   --t: 26px;
@@ -80,7 +81,7 @@
   top: 5px;
   bottom: 5px;
   transform: rotateY(90deg) translateZ(calc(var(--w) / 2 - 5px));
-  background: repeating-linear-gradient(90deg, #fbfdf9 0 1px, #dbe6d6 1px 2px);
+  background: repeating-linear-gradient(90deg, #fbfdf9 0 1px, #dfe8e3 1px 2px);
 }
 .sb-top {
   height: calc(var(--t) - 4px);
@@ -88,7 +89,7 @@
   left: 3px;
   right: 5px;
   transform: rotateX(90deg) translateZ(calc(var(--h) / 2 - 4px));
-  background: repeating-linear-gradient(0deg, #fbfdf9 0 1px, #dbe6d6 1px 2px);
+  background: repeating-linear-gradient(0deg, #fbfdf9 0 1px, #dfe8e3 1px 2px);
 }
 .sb-sheen {
   position: absolute;
@@ -150,17 +151,17 @@
   border-radius: 3px;
   box-shadow:
     0 0 0 1px rgb(0 0 0 / 0.4),
-    0 0 0 4px rgb(185 242 124 / 0.28),
+    0 0 0 4px rgb(183 210 195 / 0.28),
     0 10px 24px -10px rgb(0 0 0 / 0.7);
 }
 .pb-foil {
-  color: #fff6b0; /* pale yellow lettering */
+  color: #f1f5f2; /* pale yellow lettering */
   text-shadow: 0 1px 0 rgb(0 0 0 / 0.55);
 }
 
 /* cover-only ornament: light-green filigree + clover corners (never on photographs) */
 .pb-ornate {
-  --g: #b9f27c;
+  --g: #b7d2c3;
   position: absolute;
   inset: 0;
   pointer-events: none;
@@ -213,11 +214,11 @@
   opacity: 0.7;
 }
 .pb-corner .d {
-  fill: #f7e35a;
+  fill: #e8d45c;
 }
 .pb-corner .l {
-  fill: #2e9e5b;
-  stroke: #d4f7b0;
+  fill: #3f7a5e;
+  stroke: #d3e6da;
   stroke-width: 2.5;
 }
 

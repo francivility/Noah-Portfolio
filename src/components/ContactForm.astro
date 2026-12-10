@@ -68,8 +68,8 @@ import { LIMITS } from '../lib/validate';
     color: #1d5e2f;
   }
   .field[aria-invalid='true'] {
-    border-color: var(--sun);
-    box-shadow: 0 0 0 4px color-mix(in oklab, var(--sun) 30%, transparent);
+    border-color: var(--sun); /* crisp yellow border marks the invalid field */
+    box-shadow: none;
   }
   .form-status[data-tone='ok'] {
     color: var(--mint);

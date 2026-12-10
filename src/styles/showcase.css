@@ -1,0 +1,414 @@
+/* ======================================================================
+   Top 3 Albums — cinematic split-showcase
+   Always light-on-dark (photo backdrop + cool deep-green vignette) in both themes.
+   Yellow (--sun) appears only as isolated accents: progress line, tag dot, active-card ring,
+   hover rings. Never blended with green.
+   ====================================================================== */
+.sc {
+  --sc-ink: #f1f5f2;
+  --sc-soft: rgb(241 245 242 / 0.82);
+  --sc-mute: rgb(241 245 242 / 0.58);
+  --sc-shade: 10 20 16; /* cool deep evergreen */
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  min-height: clamp(660px, 100svh, 920px);
+  color: var(--sc-ink);
+  outline: none;
+  touch-action: pan-y;
+}
+
+/* ---------- backdrop ---------- */
+.sc-backdrops {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: rgb(var(--sc-shade));
+}
+.sc-bd {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 0.9s ease; /* plain cross-fade: cheap on phones */
+}
+.sc-bd.is-on {
+  opacity: 1;
+}
+.sc-vignette {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, rgb(var(--sc-shade) / 0.92) 0%, rgb(var(--sc-shade) / 0.72) 30%, rgb(var(--sc-shade) / 0.22) 60%, rgb(var(--sc-shade) / 0.06) 100%),
+    linear-gradient(0deg, rgb(var(--sc-shade) / 0.85) 0%, rgb(var(--sc-shade) / 0) 34%),
+    linear-gradient(180deg, rgb(var(--sc-shade) / 0.55) 0%, rgb(var(--sc-shade) / 0) 24%);
+}
+@media (max-width: 1279px) {
+  .sc-vignette {
+    background:
+      linear-gradient(180deg, rgb(var(--sc-shade) / 0.6) 0%, rgb(var(--sc-shade) / 0.55) 45%, rgb(var(--sc-shade) / 0.92) 100%),
+      linear-gradient(90deg, rgb(var(--sc-shade) / 0.55), rgb(var(--sc-shade) / 0.1));
+  }
+}
+
+/* far-left vertical progress line */
+.sc-progress {
+  position: absolute;
+  left: clamp(0.9rem, 2.2vw, 1.75rem);
+  top: 22%;
+  bottom: 22%;
+  width: 1px;
+  background: rgb(241 245 242 / 0.18);
+}
+.sc-progress span {
+  position: absolute;
+  inset: 0 0 auto;
+  background: var(--sun);
+  transition: height 0.8s cubic-bezier(0.34, 1.2, 0.64, 1);
+}
+
+/* ---------- layout ---------- */
+.sc-inner {
+  flex: 1;
+  width: 100%;
+  max-width: 92rem;
+  margin: 0 auto;
+  display: grid;
+  align-items: center;
+  gap: 2.5rem;
+  padding: 7rem clamp(1.6rem, 5vw, 4.5rem) 1.5rem clamp(2.4rem, 6vw, 5rem);
+}
+@media (min-width: 1280px) {
+  .sc-inner {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 3rem;
+  }
+}
+
+/* ---------- left: details ---------- */
+.sc-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--sc-mute);
+}
+.sc-details {
+  max-width: 36rem;
+  animation: sc-in 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+@keyframes sc-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0);
+  }
+}
+.sc-tag {
+  margin-top: 1.4rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.45rem 0.95rem;
+  border-radius: 999px;
+  border: 1px solid rgb(241 245 242 / 0.24);
+  background: rgb(var(--sc-shade) / 0.62);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--sc-soft);
+}
+.sc-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--sun); /* indicator dot */
+}
+.sc-tag-sep {
+  color: var(--sc-mute);
+}
+.sc-title {
+  margin-top: 1.1rem;
+  font-size: clamp(2.8rem, 7.2vw, 6.4rem);
+  font-weight: 800;
+  line-height: 0.92;
+  letter-spacing: -0.04em;
+  color: var(--sc-ink);
+  text-shadow: 0 6px 40px rgb(0 0 0 / 0.35);
+  overflow-wrap: anywhere;
+}
+.sc-loc {
+  margin-top: 1.4rem;
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-size: 1.05rem;
+  color: var(--sc-soft);
+}
+.sc-loc svg {
+  width: 1.15rem;
+  height: 1.15rem;
+  fill: none;
+  stroke: #9cc7b1;
+  stroke-width: 1.7;
+}
+.sc-meta {
+  margin-top: 0.5rem;
+  font-size: 0.82rem;
+  letter-spacing: 0.04em;
+  color: var(--sc-mute);
+}
+.sc-actions {
+  margin-top: 2.2rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.25rem;
+}
+.sc-open {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 0.45rem 0.45rem 0.45rem 1.5rem;
+  border-radius: 999px;
+  background: #f1f5f2;
+  color: #0d1512;
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+.sc-open:hover {
+  box-shadow: 0 0 0 1.5px var(--sun); /* minimalist yellow hover ring */
+}
+.sc-open-ico {
+  display: grid;
+  place-items: center;
+  width: 2.6rem;
+  height: 2.6rem;
+  border-radius: 999px;
+  background: #0d1512;
+  color: #f1f5f2;
+}
+.sc-open-ico svg {
+  width: 1.1rem;
+  height: 1.1rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.sc-all {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--sc-soft);
+  text-decoration: underline;
+  text-underline-offset: 6px;
+  text-decoration-color: rgb(241 245 242 / 0.35);
+}
+.sc-all:hover {
+  color: var(--sc-ink);
+  text-decoration-color: var(--sun);
+}
+
+/* ---------- right: cards ---------- */
+.sc-cards {
+  display: flex;
+  align-items: flex-end;
+  gap: 1rem;
+}
+.sc-card {
+  position: relative;
+  flex-shrink: 0;
+  width: 10rem;
+  aspect-ratio: 16 / 10; /* landscape book-cover proportions */
+  border-radius: 6px 16px 16px 6px;
+  overflow: hidden;
+  border: 1px solid rgb(241 245 242 / 0.22);
+  background: rgb(var(--sc-shade) / 0.5);
+  box-shadow:
+    0 22px 46px -22px rgb(0 0 0 / 0.75),
+    inset 0 0 0 1px rgb(0 0 0 / 0.15);
+  filter: brightness(0.7) saturate(0.9);
+  transition:
+    width 0.7s cubic-bezier(0.34, 1.25, 0.64, 1),
+    filter 0.5s ease,
+    box-shadow 0.5s ease;
+}
+.sc-card img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.sc-card:not(.sc-slot):hover {
+  filter: brightness(0.95);
+}
+.sc-card.is-active {
+  width: 18rem;
+  filter: none;
+  outline: 1px solid var(--sun); /* active badge ring */
+  outline-offset: 4px;
+  box-shadow: 0 34px 70px -24px rgb(0 0 0 / 0.8);
+}
+/* book spine on the left edge: darker band, page-edge highlight and a stitched line */
+.sc-spine {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 9%;
+  background: linear-gradient(90deg, rgb(var(--sc-shade) / 0.85), rgb(var(--sc-shade) / 0.55) 70%, rgb(241 245 242 / 0.18) 92%, rgb(0 0 0 / 0.35));
+}
+.sc-spine::after {
+  content: '';
+  position: absolute;
+  top: 10%;
+  bottom: 10%;
+  left: 45%;
+  border-left: 1px dashed rgb(241 245 242 / 0.35);
+}
+.sc-cover-info {
+  position: absolute;
+  inset: auto 0 0 9%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.35rem;
+  padding: 2.2rem 0.85rem 0.75rem;
+  text-align: left;
+  background: linear-gradient(0deg, rgb(var(--sc-shade) / 0.85), rgb(var(--sc-shade) / 0));
+}
+.sc-cover-title {
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.2em;
+  color: var(--sc-ink);
+}
+.sc-card.is-active .sc-cover-title {
+  font-size: 1.05rem;
+  letter-spacing: 0.16em;
+}
+.sc-cover-badges {
+  display: none;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+.sc-card.is-active .sc-cover-badges {
+  display: flex;
+}
+.sc-cover-badge {
+  display: inline-block;
+  white-space: nowrap;
+  border-radius: 999px;
+  padding: 0.2rem 0.6rem;
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--sc-ink);
+  background: rgb(var(--sc-shade) / 0.7);
+  border: 1px solid rgb(241 245 242 / 0.25);
+}
+.sc-slot {
+  display: grid;
+  place-items: center;
+  border: 1.5px dashed rgb(241 245 242 / 0.28);
+  filter: none;
+  background: rgb(var(--sc-shade) / 0.55);
+}
+.sc-slot-ico {
+  width: 1.8rem;
+  height: 1.8rem;
+  color: rgb(241 245 242 / 0.32);
+}
+
+/* ---------- bottom controls ---------- */
+.sc-controls {
+  width: 100%;
+  max-width: 92rem;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 2.5rem;
+  padding: 1rem clamp(1.6rem, 5vw, 4.5rem) 2.75rem clamp(2.4rem, 6vw, 5rem);
+}
+.sc-nav {
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 999px;
+  border: 1px solid rgb(241 245 242 / 0.32);
+  background: rgb(var(--sc-shade) / 0.6);
+  color: var(--sc-ink);
+}
+.sc-nav svg {
+  width: 1.15rem;
+  height: 1.15rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.sc-nav:not(:disabled):hover {
+  border-color: var(--sun);
+}
+.sc-nav:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.sc-counter {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  font-family: ui-monospace, monospace;
+  font-size: 0.85rem;
+  letter-spacing: 0.08em;
+  color: var(--sc-mute);
+}
+.sc-counter-now {
+  color: var(--sc-ink);
+  font-weight: 700;
+}
+.sc-counter-line {
+  width: clamp(2.5rem, 6vw, 4.5rem);
+  height: 1px;
+  background: rgb(241 245 242 / 0.4);
+}
+
+/* ---------- tablet / phone ---------- */
+@media (max-width: 1279px) {
+  .sc-inner {
+    align-content: end;
+    padding-top: 6.5rem;
+  }
+  .sc-cards {
+    overflow-x: auto;
+    padding: 0.75rem 0.6rem 0.9rem; /* room for the active card's outline ring */
+    scrollbar-width: none;
+  }
+  .sc-cards::-webkit-scrollbar {
+    display: none;
+  }
+  .sc-controls {
+    justify-content: space-between;
+    gap: 1rem;
+  }
+}
+@media (max-width: 639px) {
+  .sc-card {
+    width: 7.5rem;
+  }
+  .sc-card.is-active {
+    width: 14.5rem;
+  }
+  .sc-title {
+    font-size: clamp(2.5rem, 13vw, 3.6rem);
+  }
+}

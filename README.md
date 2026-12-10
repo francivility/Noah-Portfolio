@@ -59,6 +59,8 @@ src/assets/albums/laguna-beach/           ← its photos
    * `title`: the album name, shown exactly as written.
    * `order`: position on the shelf (1 = first).
    * `cover` (optional): the file used for the book cover. It is not repeated inside. Without it, the first photo is the cover.
+   * `location` (optional): where it was shot. It appears on the showcase card badge and counts toward "Locations documented".
+   * `backdrop` (optional): the photo that fills the homepage showcase background (defaults to the cover).
 
 An album only appears once its folder contains photos.
 
@@ -102,7 +104,9 @@ Without credentials, the API answers with a clear message asking visitors to ema
 | Resume content (verbatim) | `src/data/site.ts` |
 | Hero: NOAH HAGAD on depth planes (trees behind and in front) + glass clovers | `src/components/Hero.astro`, `src/components/three/HeroClover.tsx`, `CloverSculpture.tsx` |
 | 3D photo books (shelf, empty slots, open/close, full-spread pages, swipe) | `src/components/albums/PhotoBook.tsx`, `src/styles/books.css` |
-| Featured shelf (home) / all albums (`/albums`) | `src/components/Albums.astro`, `src/pages/albums.astro` |
+| Stats strip (real counts from albums + resume) | `src/components/StatsBar.astro` |
+| Top 3 albums: cinematic split-showcase with landscape book-cover cards | `src/components/albums/AlbumShowcase.tsx`, `src/styles/showcase.css` |
+| All albums shelf (`/albums`) | `src/components/Albums.astro`, `src/pages/albums.astro` |
 | Contact section / form / API | `src/components/Contact.astro`, `ContactForm.astro`, `src/pages/api/contact.ts`, `src/lib/validate.ts` |
 | Botanical footer | `src/components/Footer.astro` |
 | Shrinking navbar (collapses on scroll, opens on hover/tap/focus) | `src/components/Nav.astro` |
@@ -134,11 +138,11 @@ npm install nodemailer && npm install -D @types/nodemailer
 
 ## Palette
 
-**Site:** strictly light and dark shades of **green and yellow**, with crisp off-white and deep forest-green text.
-The tokens (`--mint`, `--emerald`, `--leaf`, `--lime`, `--sun`, `--sun-ink`) live at the top of `src/styles/global.css`.
-Use `--sun-ink` whenever yellow is used as text: it stays yellow in dark mode and becomes deep green in light mode, so it stays readable.
+**Site:** cool, muted greens only (evergreen charcoal and spruce in dark mode; misty white, cool pine, eucalyptus and sage in light mode) with crisp off-white and deep forest-green text.
+**Yellow (`--sun`)** is an isolated micro-accent only: thin borders, indicator dots, active badges and hover rings. It is never blended with green, and it is never used as a glow or overlay.
+The tokens live at the top of `src/styles/global.css`.
 
-**Album reader:** its own uniform neutral palette, matte black (dark theme) or pure white (light theme), with no green or yellow tints. It is the same for every album (`src/styles/books.css`, `.pb-overlay`). Photographs are shown raw: whole, uncropped, with no frames or overlays.
+**Album reader:** its own uniform neutral palette, matte black (dark) or pure white (light), the same for every album. Photographs are shown raw.
 
 ## Quotes and their sources
 

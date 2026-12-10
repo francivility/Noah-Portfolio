@@ -122,20 +122,20 @@ const layers = {
     --t-mid: #0a2014;
     --t-near: #05140b;
     --fog-c: #3f7a52;
-    --ray: rgb(247 227 90 / 0.13);
+    --ray: rgb(222 236 228 / 0.09);
     --sky-a: #0b2214;
     --sky-b: #1f5232;
     --sky-c: #07140d;
   }
   :global([data-theme='light']) .backdrop {
-    --t-ridge: #dcefcb;
-    --t-far: #c3e3ab;
-    --t-mid: #9fcf86;
-    --t-near: #78b463;
+    --t-ridge: #e1ebe5;
+    --t-far: #cbdcd2;
+    --t-mid: #a9c2b5;
+    --t-near: #86a596;
     --fog-c: #fbfff4;
-    --ray: rgb(255 246 160 / 0.55);
-    --sky-a: #fffde6;
-    --sky-b: #e6f6d2;
+    --ray: rgb(240 248 243 / 0.55);
+    --sky-a: #f3f7f4;
+    --sky-b: #e4eee8;
     --sky-c: #f8fcf3;
   }
   .sky {
@@ -157,14 +157,12 @@ const layers = {
       transparent 360deg
     );
     filter: blur(18px);
-    mix-blend-mode: screen;
+    will-change: transform; /* composited: the blur is rasterised once, only transform animates */
     animation: drift 18s ease-in-out infinite;
   }
-  :global([data-theme='light']) .rays {
-    mix-blend-mode: soft-light;
-  }
+  /* fog bands stay still — animating SVG children repaints the whole forest every frame */
   .fog-drift {
-    animation: drift 26s ease-in-out infinite;
+    animation: none;
   }
   .fog-drift--slow {
     animation-duration: 38s;

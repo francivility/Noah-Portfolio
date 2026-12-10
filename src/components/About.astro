@@ -1,40 +1,32 @@
 ---
 /**
- * About / Resume — every word comes verbatim from src/data/site.ts (the resume).
- * Design: sticky, viewport-fitted portrait card (name only) on the left; on the right, layered cards,
- * a scroll-animated experience timeline, skill chips and highlight tiles.
+ * About — portrait + three clearly separated blocks (all text from the resume / client):
+ *   01 Photography Profile & Focus (based in Sorsogon City)
+ *   02 Education
+ *   03 Organizations & Affiliations
+ * The rest of the resume (summary, research experience, skills, languages) sits in a tidy
+ * expandable panel so nothing factual is lost but the layout stays uncluttered.
  */
 import { Image } from 'astro:assets';
 import CloverMark from './CloverMark.astro';
 import OrnateFrame from './OrnateFrame.astro';
-import { getPortrait } from '../lib/media';
-import { education, experience, languages, site, skills, summary, volunteer } from '../data/site';
+import { getAlbums, getPortrait } from '../lib/media';
+import { experience, languages, organizations, photographer, schooling, site, skills, summary } from '../data/site';
 
 const portrait = getPortrait();
-// accent rotation for skill chips — greens & yellows only
-const ACCENTS = ['var(--leaf)', 'var(--sun)', 'var(--mint)', 'var(--lime)', 'var(--emerald)', 'var(--sun)'];
-const icons = {
-  pinSmall: 'M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21Z',
-  cal: 'M5 6h14v14H5zM5 10h14M9 3v4m6-4v4',
-  org: 'M4 21V8l8-5 8 5v13M9 21v-6h6v6',
-  cap: 'M2 9l10-5 10 5-10 5zM6 11v5c3 2 9 2 12 0v-5',
-};
+const albums = await getAlbums();
+const cameras = [...new Set(albums.flatMap((a) => a.cameras))];
+const pin = 'M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21Zm0-9a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z';
 ---
 
 <section id="about" class="relative px-4 py-24 sm:py-32">
   <div class="pointer-events-none absolute inset-0 -z-10 overflow-hidden" aria-hidden="true">
-    <div class="absolute top-[10%] -left-[10%] h-[40%] w-[50%] rounded-full bg-[var(--lime)] opacity-[0.07] blur-[120px]"></div>
-    <div class="absolute right-[-10%] bottom-[10%] h-[40%] w-[45%] rounded-full bg-[var(--sun)] opacity-[0.05] blur-[120px]"></div>
+    <div class="absolute top-[10%] -left-[10%] h-[40%] w-[50%] rounded-full bg-[var(--emerald)] opacity-[0.07] blur-[120px]"></div>
   </div>
 
-  <div class="mx-auto grid max-w-6xl gap-12 lg:grid-cols-[minmax(0,4.2fr)_minmax(0,7.8fr)] lg:gap-14">
-    <!-- ============ Left: portrait card (sticky) ============ -->
-    <!--
-      Portrait card: only the name inside the clover-cornered frame.
-      On desktop it is sticky AND sized from the viewport height (see .portrait-arch), so the
-      whole card always fits on screen — it can never be clipped while you scroll.
-    -->
-    <aside class="lg:sticky lg:top-24 lg:self-start" data-reveal>
+  <div class="about-grid mx-auto max-w-6xl">
+    <!-- Portrait (sticky on desktop, sized to the viewport so it is never clipped) -->
+    <aside class="about-portrait" data-reveal>
       <OrnateFrame class="portrait-card glass mx-auto w-full max-w-[400px] p-3.5 lg:w-fit lg:max-w-full" radius="34px" inset="9px">
         <div class="portrait-arch relative overflow-hidden">
           {
@@ -55,163 +47,190 @@ const icons = {
       </OrnateFrame>
     </aside>
 
-    <!-- ============ Right: resume ============ -->
-    <div class="min-w-0 space-y-20">
-      <header data-reveal>
-        <p class="eyebrow glass"><CloverMark size={14} variant="outline" class="text-mint" />About</p>
-      </header>
+    <div class="about-main">
+      <p class="eyebrow glass w-fit" data-reveal><CloverMark size={14} variant="outline" class="text-mint" />About</p>
 
-      <!-- Summary -->
-      <section id="r-summary" class="scroll-mt-28" aria-labelledby="h-summary">
-        <h3 id="h-summary" class="res-label" data-reveal><span>01</span>Professional Summary</h3>
-        <div class="summary-card res-card mt-6 rounded-[28px] p-7 sm:p-10" data-reveal>
-          <p class="text-lg leading-[1.85] font-medium text-ink sm:text-[1.22rem]">{summary}</p>
-        </div>
-      </section>
-
-      <!-- Skills -->
-      <section id="r-skills" class="scroll-mt-28" aria-labelledby="h-skills">
-        <h3 id="h-skills" class="res-label" data-reveal><span>02</span>Skills</h3>
-        <ul class="mt-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+      <!-- 01 Photography profile & focus -->
+      <section class="about-block" aria-labelledby="h-profile" data-reveal>
+        <header class="block-head">
+          <span class="block-num">01</span>
+          <h3 id="h-profile">Photography Profile &amp; Focus</h3>
+        </header>
+        <p class="profile-title">
+          Photographer <span class="hl-warm">based in {site.location}</span>
+        </p>
+        <ul class="profile-roles">
           {
-            skills.map((s, i) => (
-              <li class="skill res-card" data-reveal style={`--reveal-delay:${i * 0.06}s;--accent:${ACCENTS[i % ACCENTS.length]}`}>
-                <CloverMark size={22} variant="outline" strokeWidth={1.4} class="skill-ico" />
-                <span>{s}</span>
+            photographer.roles.map((r) => (
+              <li class="profile-role">
+                <CloverMark size={18} variant="outline" strokeWidth={1.4} class="role-ico shrink-0" />
+                <div>
+                  <p class="font-semibold">{r.role}</p>
+                  <p class="text-sm text-ink-soft">{r.org}</p>
+                  <p class="role-date">{r.date}</p>
+                </div>
               </li>
             ))
           }
         </ul>
+        {
+          albums.length > 0 && (
+            <div class="profile-albums">
+              <p class="mini-label">Albums</p>
+              <ul class="flex flex-wrap gap-2">
+                {albums.map((a) => (
+                  <li>
+                    <a href={`/albums?album=${a.slug}`} class="album-chip" data-press>
+                      <span class="font-semibold tracking-[0.12em]">{a.title}</span>
+                      {a.location && <span class="text-ink-mute">· {a.location}</span>}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+              {cameras.length > 0 && <p class="mt-3 text-xs text-ink-mute">Shot on {cameras.join(', ')}</p>}
+            </div>
+          )
+        }
       </section>
 
-      <!-- Experience timeline -->
-      <section id="r-experience" class="scroll-mt-28" aria-labelledby="h-exp">
-        <h3 id="h-exp" class="res-label" data-reveal><span>03</span>Experience</h3>
-        <ol class="timeline mt-8" data-timeline>
-          <span class="timeline-track" aria-hidden="true"><span class="timeline-fill"></span></span>
+      <!-- 02 Education -->
+      <section class="about-block" aria-labelledby="h-edu" data-reveal>
+        <header class="block-head">
+          <span class="block-num">02</span>
+          <h3 id="h-edu">Education</h3>
+        </header>
+        <div class="edu-list">
           {
-            experience.map((x) => (
-              <li class="tl-item" data-reveal>
-                <span class="tl-node" aria-hidden="true">
-                  <CloverMark size={18} variant="outline" strokeWidth={1.5} />
-                </span>
-                <article class="tl-card res-card">
-                  <p class="date-pill">
-                    <svg viewBox="0 0 24 24" aria-hidden="true">
-                      <path d={icons.cal} />
-                    </svg>
-                    {x.date}
-                  </p>
-                  <h4 class="mt-4 text-xl font-semibold tracking-tight sm:text-2xl">{x.role}</h4>
-                  <p class="mt-1 text-lg font-medium text-ink-soft">{x.org}</p>
-                  <div class="mt-4 flex flex-wrap gap-2">
-                    <span class="meta-chip">
-                      <svg viewBox="0 0 24 24" aria-hidden="true">
-                        <path d={icons.org} />
-                      </svg>
-                      {x.employer}
-                    </span>
-                    <span class="meta-chip">
-                      <svg viewBox="0 0 24 24" aria-hidden="true">
-                        <path d={icons.pinSmall} />
-                      </svg>
-                      {x.place}
-                    </span>
+            schooling.map((e) => (
+              <article class="res-card edu-item">
+                <div class="flex flex-wrap items-start justify-between gap-3">
+                  <div class="min-w-0">
+                    <h4 class="text-lg font-semibold tracking-tight sm:text-xl">{e.degree}</h4>
+                    <p class="text-ink-soft">{e.school}</p>
                   </div>
-                  <ul class="res-bullets mt-6 space-y-3">
-                    {x.points.map((p) => (
-                      <li>{p}</li>
+                  <p class="date-pill">{e.date}</p>
+                </div>
+                <p class="place">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d={pin} />
+                  </svg>
+                  {e.place}
+                </p>
+                {e.highlights.length > 0 && (
+                  <ul class="edu-highlights">
+                    {e.highlights.map((h) => (
+                      <li>{h}</li>
                     ))}
                   </ul>
-                </article>
-              </li>
-            ))
-          }
-        </ol>
-      </section>
-
-      <!-- Education -->
-      <section id="r-education" class="scroll-mt-28" aria-labelledby="h-edu">
-        <h3 id="h-edu" class="res-label" data-reveal><span>04</span>Education</h3>
-        <div class="mt-6 space-y-6">
-          {
-            education.map((e) => (
-              <article class="edu-card res-card" data-reveal>
-                <div class="flex flex-wrap items-start justify-between gap-4">
-                  <div class="flex items-start gap-4">
-                    <span class="edu-icon" aria-hidden="true">
-                      <svg viewBox="0 0 24 24">
-                        <path d={icons.cap} />
-                      </svg>
-                    </span>
-                    <div>
-                      <h4 class="text-xl font-semibold tracking-tight sm:text-2xl">{e.degree}</h4>
-                      <p class="mt-1 text-lg font-medium text-ink-soft">{e.school}</p>
-                    </div>
-                  </div>
-                  <p class="date-pill">
-                    <svg viewBox="0 0 24 24" aria-hidden="true">
-                      <path d={icons.cal} />
-                    </svg>
-                    {e.date}
-                  </p>
-                </div>
-                <div class="mt-4">
-                  <span class="meta-chip">
-                    <svg viewBox="0 0 24 24" aria-hidden="true">
-                      <path d={icons.pinSmall} />
-                    </svg>
-                    {e.place}
-                  </span>
-                </div>
-                <ul class:list={['mt-6 grid gap-3', e.points.length > 3 && 'md:grid-cols-2']}>
-                  {e.points.map((p) => (
-                    <li class="highlight-tile">
-                      <CloverMark size={16} variant="outline" strokeWidth={1.4} class="tile-ico mt-1 shrink-0" />
-                      <span>{p}</span>
-                    </li>
-                  ))}
-                </ul>
+                )}
               </article>
             ))
           }
         </div>
       </section>
 
-      <!-- Languages -->
-      <section id="r-languages" class="scroll-mt-28" aria-labelledby="h-lang">
-        <h3 id="h-lang" class="res-label" data-reveal><span>05</span>Languages</h3>
-        <dl class="mt-6 grid gap-4 sm:grid-cols-2">
+      <!-- 03 Organizations & affiliations -->
+      <section class="about-block" aria-labelledby="h-org" data-reveal>
+        <header class="block-head">
+          <span class="block-num">03</span>
+          <h3 id="h-org">Organizations &amp; Affiliations</h3>
+        </header>
+        <ul class="org-list">
           {
-            languages.map((l, i) => (
-              <div class="lang-card res-card" data-reveal style={`--reveal-delay:${i * 0.08}s;--accent:${i ? 'var(--mint)' : 'var(--leaf)'}`}>
-                <dt class="text-2xl font-semibold tracking-tight">{l.name}</dt>
-                <dd class="lang-pill">{l.level}</dd>
-              </div>
-            ))
-          }
-        </dl>
-      </section>
-
-      <!-- Volunteer -->
-      <section id="r-volunteer" class="scroll-mt-28" aria-labelledby="h-vol">
-        <h3 id="h-vol" class="res-label" data-reveal><span>06</span>Volunteer Experience</h3>
-        <ul class="mt-6 space-y-3">
-          {
-            volunteer.map((v) => (
-              <li class="highlight-tile vol-tile res-card !p-6 text-lg" data-reveal>
-                <CloverMark size={20} variant="outline" strokeWidth={1.4} class="tile-ico mt-1 shrink-0" />
-                <span>{v}</span>
+            organizations.map((o) => (
+              <li class="res-card org-item">
+                <div class="min-w-0">
+                  <p class="font-semibold">{o.name}</p>
+                  <p class="text-sm text-ink-soft">{o.role}</p>
+                </div>
+                <p class="date-pill">{o.date}</p>
               </li>
             ))
           }
         </ul>
       </section>
+
+      <!-- Remaining resume details, tucked away cleanly -->
+      <details class="more res-card" data-reveal>
+        <summary>
+          <span>More from the resume</span>
+          <span class="more-hint">Summary · Research experience · Skills · Languages</span>
+        </summary>
+        <div class="more-body">
+          <div>
+            <p class="mini-label">Professional Summary</p>
+            <p class="leading-relaxed">{summary}</p>
+          </div>
+          <div>
+            <p class="mini-label">Experience</p>
+            <ul class="space-y-5">
+              {
+                experience.map((x) => (
+                  <li>
+                    <p class="font-semibold">
+                      {x.role} — {x.org}
+                    </p>
+                    <p class="text-sm text-ink-soft">
+                      {x.employer} · {x.place} · {x.date}
+                    </p>
+                    <ul class="mt-2 space-y-1.5 text-[0.95rem] text-ink-soft">
+                      {x.points.map((p) => (
+                        <li class="bullet">{p}</li>
+                      ))}
+                    </ul>
+                  </li>
+                ))
+              }
+            </ul>
+          </div>
+          <div class="grid gap-6 sm:grid-cols-2">
+            <div>
+              <p class="mini-label">Skills</p>
+              <ul class="flex flex-wrap gap-2">
+                {skills.map((s) => <li class="skill-chip">{s}</li>)}
+              </ul>
+            </div>
+            <div>
+              <p class="mini-label">Languages</p>
+              <ul class="space-y-1">
+                {
+                  languages.map((l) => (
+                    <li>
+                      <span class="font-semibold">{l.name}</span> <span class="text-ink-soft">— {l.level}</span>
+                    </li>
+                  ))
+                }
+              </ul>
+            </div>
+          </div>
+        </div>
+      </details>
     </div>
   </div>
 </section>
 
 <style>
+  .about-grid {
+    display: grid;
+    gap: 3rem;
+  }
+  @media (min-width: 1024px) {
+    .about-grid {
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: 3.5rem;
+      align-items: start;
+    }
+    .about-portrait {
+      position: sticky;
+      top: 6rem;
+    }
+  }
+  .about-main {
+    min-width: 0;
+    display: grid;
+    gap: 3.25rem;
+  }
+
   /* portrait card — name only, never clipped */
   .portrait-arch {
     aspect-ratio: 4 / 5;
@@ -219,10 +238,9 @@ const icons = {
     border-radius: 999px 999px 22px 22px;
   }
   @media (min-width: 1024px) {
-    /* height-driven: the whole sticky card (photo + frame padding + name) fits in the viewport */
     .portrait-arch {
       width: auto;
-      height: min(28rem, calc(100svh - 15rem));
+      height: min(26rem, calc(100svh - 15rem));
       min-height: 14rem;
     }
   }
@@ -236,314 +254,227 @@ const icons = {
     padding: 1.35rem 1rem 1.1rem;
     text-align: center;
     font-size: 1.45rem;
-    line-height: 1.2;
-    font-weight: 600;
-    letter-spacing: -0.02em;
-    text-wrap: balance;
-  }
-  @media (min-width: 1024px) {
-    .portrait-name {
-      max-width: 22rem;
-      margin-inline: auto;
-    }
-  }
-  .meta-chip svg,
-  .date-pill svg {
-    width: 1rem;
-    height: 1rem;
-    flex-shrink: 0;
-    fill: none;
-    stroke: var(--mint);
-    stroke-width: 1.7;
-    stroke-linecap: round;
-    stroke-linejoin: round;
+    font-weight: 700;
+    letter-spacing: 0.04em;
   }
 
-  /* ---------- layered surfaces that pop off the page (greens & yellows only) ---------- */
-  .res-card {
-    background: linear-gradient(165deg, var(--surface-2) 0%, var(--surface) 100%);
-    border: 1px solid var(--line);
-    box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 0.06),
-      0 1px 0 rgb(0 0 0 / 0.25),
-      0 22px 44px -26px rgb(0 0 0 / 0.6);
-    transition:
-      transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1),
-      border-color 0.3s ease,
-      box-shadow 0.3s ease;
+  /* shared block chrome */
+  .about-block {
+    display: grid;
+    gap: 1.4rem;
   }
-  :global([data-theme='light']) .res-card {
-    box-shadow:
-      inset 0 1px 0 #fff,
-      0 1px 2px rgb(20 60 30 / 0.06),
-      0 18px 40px -24px rgb(20 60 30 / 0.2);
-  }
-
-  /* labels */
-  .res-label {
+  .block-head {
     display: flex;
     align-items: center;
     gap: 0.9rem;
-    font-size: 0.78rem;
-    font-weight: 700;
-    letter-spacing: 0.24em;
-    text-transform: uppercase;
-    color: var(--ink);
+    padding-bottom: 0.9rem;
+    border-bottom: 1px solid var(--line);
   }
-  .res-label span {
+  .block-head h3 {
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+  }
+  .block-num {
     display: grid;
     place-items: center;
     width: 2.1rem;
     height: 2.1rem;
+    flex-shrink: 0;
     border-radius: 999px;
-    background: color-mix(in oklab, var(--leaf) 14%, transparent);
-    border: 1px solid color-mix(in oklab, var(--leaf) 50%, transparent);
-    color: color-mix(in oklab, var(--leaf) 62%, var(--ink));
+    border: 1px solid color-mix(in oklab, var(--mint) 55%, transparent);
+    color: var(--mint);
     font-family: ui-monospace, monospace;
-    letter-spacing: 0;
     font-size: 0.72rem;
   }
-  .res-label::after {
-    content: '';
-    flex: 1;
-    height: 1px;
-    background: linear-gradient(90deg, color-mix(in oklab, var(--leaf) 40%, transparent), transparent);
+  .mini-label {
+    margin-bottom: 0.6rem;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--mint);
   }
-
-  /* summary — mint → light-green accent bar */
-  .summary-card {
-    position: relative;
-    overflow: hidden;
+  .res-card {
+    background: linear-gradient(165deg, var(--surface-2) 0%, var(--surface) 100%);
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.05),
+      0 18px 40px -28px rgb(0 0 0 / 0.6);
   }
-  .summary-card::before {
-    content: '';
-    position: absolute;
-    left: 0;
-    top: 14%;
-    bottom: 14%;
-    width: 3px;
-    border-radius: 3px;
-    background: linear-gradient(180deg, var(--mint), var(--leaf));
+  :global([data-theme='light']) .res-card {
+    box-shadow:
+      inset 0 1px 0 #fff,
+      0 16px 36px -26px rgb(18 48 31 / 0.22);
   }
-
-  /* skills — each chip carries its own accent */
-  .skill {
-    display: flex;
-    align-items: center;
-    gap: 0.85rem;
-    border-radius: 18px;
-    padding: 1rem 1.15rem;
-    font-weight: 600;
-    font-size: 1rem;
-    color: var(--ink);
-    border-color: color-mix(in oklab, var(--accent) 28%, var(--line));
-  }
-  .skill :global(.skill-ico) {
-    color: color-mix(in oklab, var(--accent) 62%, var(--ink));
-    flex-shrink: 0;
-  }
-  .skill:hover {
-    transform: translateY(-3px);
-    border-color: color-mix(in oklab, var(--accent) 60%, transparent);
-  }
-
-  /* timeline — light green → yellow progress, yellow nodes */
-  .timeline {
-    position: relative;
-    display: grid;
-    gap: 2rem;
-    padding-left: 2.6rem;
-  }
-  .timeline-track {
-    position: absolute;
-    left: 0.95rem;
-    top: 0.5rem;
-    bottom: 0.5rem;
-    width: 2px;
-    background: var(--line);
-    border-radius: 2px;
-    overflow: hidden;
-  }
-  .timeline-fill {
-    position: absolute;
-    inset: 0;
-    transform-origin: top;
-    transform: scaleY(var(--tl-progress, 0));
-    background: linear-gradient(180deg, var(--leaf), var(--lime) 55%, var(--sun));
-  }
-  .tl-item {
-    position: relative;
-  }
-  .tl-node {
-    position: absolute;
-    left: -2.6rem;
-    top: 1.5rem;
-    display: grid;
-    place-items: center;
-    width: 2rem;
-    height: 2rem;
-    border-radius: 999px;
-    color: var(--sun-ink);
-    background: var(--surface);
-    border: 1px solid color-mix(in oklab, var(--sun) 55%, transparent);
-    box-shadow: 0 0 0 4px color-mix(in oklab, var(--sun) 10%, transparent);
-  }
-  .tl-card {
-    border-radius: 26px;
-    padding: 1.6rem;
-  }
-  @media (min-width: 640px) {
-    .tl-card {
-      padding: 2.1rem;
-    }
-  }
-  .tl-card:hover {
-    transform: translateX(4px);
-    border-color: color-mix(in oklab, var(--sun) 40%, var(--line));
-  }
-  /* yellow date badge */
   .date-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
+    flex-shrink: 0;
     border-radius: 999px;
-    padding: 0.4rem 0.85rem;
-    font-size: 0.82rem;
+    padding: 0.3rem 0.8rem;
+    font-size: 0.78rem;
     font-weight: 600;
     color: var(--sun-ink);
-    background: color-mix(in oklab, var(--sun) 16%, transparent);
-    border: 1px solid color-mix(in oklab, var(--sun) 35%, transparent);
-  }
-  .date-pill svg {
-    stroke: var(--sun-ink) !important;
-  }
-  /* light-green meta chips */
-  .meta-chip {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.45rem;
-    border-radius: 999px;
-    padding: 0.4rem 0.85rem;
-    font-size: 0.85rem;
-    color: var(--ink-soft);
-    background: color-mix(in oklab, var(--leaf) 8%, transparent);
-    border: 1px solid color-mix(in oklab, var(--leaf) 28%, transparent);
-  }
-  .meta-chip svg {
-    stroke: var(--leaf) !important;
-  }
-  /* mint bullets */
-  .res-bullets > li {
-    position: relative;
-    padding-left: 1.6rem;
-    font-size: 1.03rem;
-    line-height: 1.75;
-    color: color-mix(in oklab, var(--ink) 92%, transparent);
-  }
-  .res-bullets > li::before {
-    content: '';
-    position: absolute;
-    left: 0.15rem;
-    top: 0.68em;
-    width: 0.5rem;
-    height: 0.5rem;
-    border-radius: 999px;
-    background: var(--mint);
-    box-shadow: 0 0 0 3px color-mix(in oklab, var(--mint) 18%, transparent);
+    border: 1px solid var(--sun); /* isolated yellow badge border */
   }
 
-  /* education — pale yellow-green accents */
-  .edu-card {
-    border-radius: 28px;
-    padding: 1.6rem;
+  /* 01 profile */
+  .profile-title {
+    font-size: clamp(2rem, 4.6vw, 3.4rem);
+    font-weight: 700;
+    line-height: 1.05;
+    letter-spacing: -0.035em;
+    text-wrap: balance;
+  }
+  .profile-roles {
+    display: grid;
+    gap: 0.9rem;
   }
   @media (min-width: 640px) {
-    .edu-card {
-      padding: 2.2rem;
+    .profile-roles {
+      grid-template-columns: 1fr 1fr;
     }
   }
-  .edu-icon {
-    display: grid;
-    place-items: center;
-    width: 3rem;
-    height: 3rem;
-    flex-shrink: 0;
-    border-radius: 16px;
-    background: color-mix(in oklab, var(--lime) 14%, transparent);
-    border: 1px solid color-mix(in oklab, var(--lime) 40%, transparent);
-  }
-  .edu-icon svg {
-    width: 1.4rem;
-    height: 1.4rem;
-    fill: none;
-    stroke: color-mix(in oklab, var(--lime) 62%, var(--ink));
-    stroke-width: 1.6;
-    stroke-linejoin: round;
-  }
-  .highlight-tile {
+  .profile-role {
     display: flex;
     gap: 0.75rem;
     border-radius: 18px;
     padding: 1rem 1.1rem;
-    font-size: 0.98rem;
-    line-height: 1.6;
-    color: var(--ink);
-    background: color-mix(in oklab, var(--lime) 7%, transparent);
-    border: 1px solid color-mix(in oklab, var(--lime) 22%, transparent);
-    transition: border-color 0.3s;
+    border: 1px solid var(--line);
+    background: color-mix(in oklab, var(--surface) 70%, transparent);
   }
-  .highlight-tile :global(.tile-ico) {
-    color: color-mix(in oklab, var(--lime) 62%, var(--ink));
+  .profile-role :global(.role-ico) {
+    margin-top: 0.15rem;
+    color: var(--mint);
   }
-  .highlight-tile:hover {
-    border-color: color-mix(in oklab, var(--lime) 55%, transparent);
+  .role-date {
+    margin-top: 0.2rem;
+    font-size: 0.76rem;
+    font-weight: 600;
+    color: var(--ink-mute);
   }
-  /* volunteer — yellow */
-  .vol-tile {
-    background: linear-gradient(165deg, var(--surface-2), var(--surface));
-    border-color: color-mix(in oklab, var(--sun) 30%, var(--line));
+  .album-chip {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    border-radius: 999px;
+    padding: 0.5rem 1rem;
+    font-size: 0.85rem;
+    border: 1px solid var(--line);
+    transition: border-color 0.3s ease;
   }
-  .vol-tile :global(.tile-ico) {
-    color: var(--sun-ink);
+  .album-chip:hover {
+    border-color: var(--sun); /* yellow hover highlight */
   }
 
-  /* languages */
-  .lang-card {
+  /* 02 education */
+  .edu-list {
+    display: grid;
+    gap: 1rem;
+  }
+  .edu-item {
+    padding: 1.4rem 1.5rem;
+  }
+  .place {
+    margin-top: 0.8rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.85rem;
+    color: var(--ink-soft);
+  }
+  .place svg {
+    width: 1rem;
+    height: 1rem;
+    fill: none;
+    stroke: var(--mint);
+    stroke-width: 1.7;
+  }
+  .edu-highlights {
+    margin-top: 1rem;
+    display: grid;
+    gap: 0.55rem;
+    padding-top: 1rem;
+    border-top: 1px dashed var(--line);
+  }
+  .edu-highlights li,
+  .bullet {
+    position: relative;
+    padding-left: 1.2rem;
+    line-height: 1.6;
+  }
+  .edu-highlights li::before,
+  .bullet::before {
+    content: '';
+    position: absolute;
+    left: 0.1rem;
+    top: 0.62em;
+    width: 0.4rem;
+    height: 0.4rem;
+    border-radius: 999px;
+    background: var(--mint);
+  }
+
+  /* 03 organizations */
+  .org-list {
+    display: grid;
+    gap: 0.75rem;
+  }
+  .org-item {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 1rem;
-    border-radius: 24px;
-    padding: 1.6rem 1.8rem;
-    border-color: color-mix(in oklab, var(--accent) 30%, var(--line));
+    gap: 0.75rem 1rem;
+    padding: 1.1rem 1.3rem;
   }
-  .lang-pill {
-    border-radius: 999px;
-    padding: 0.4rem 0.9rem;
-    font-size: 0.82rem;
+
+  /* more from the resume */
+  .more {
+    padding: 0;
+    overflow: hidden;
+  }
+  .more summary {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.3rem 1rem;
+    padding: 1.1rem 1.4rem;
+    cursor: pointer;
     font-weight: 600;
-    color: color-mix(in oklab, var(--accent) 62%, var(--ink));
-    background: color-mix(in oklab, var(--accent) 14%, transparent);
-    border: 1px solid color-mix(in oklab, var(--accent) 35%, transparent);
+    list-style: none;
+  }
+  .more summary::-webkit-details-marker {
+    display: none;
+  }
+  .more summary::after {
+    content: '+';
+    font-size: 1.3rem;
+    line-height: 1;
+    color: var(--mint);
+    transition: transform 0.3s ease;
+  }
+  .more[open] summary::after {
+    transform: rotate(45deg);
+  }
+  .more-hint {
+    flex: 1;
+    font-size: 0.8rem;
+    font-weight: 400;
+    color: var(--ink-mute);
+  }
+  .more-body {
+    display: grid;
+    gap: 1.8rem;
+    padding: 1.4rem 1.4rem 1.6rem;
+    border-top: 1px solid var(--line);
+  }
+  .skill-chip {
+    border-radius: 999px;
+    padding: 0.35rem 0.85rem;
+    font-size: 0.85rem;
+    border: 1px solid var(--line);
   }
 </style>
-
-<script>
-  // Timeline progress line fills as the experience section scrolls by
-  function setup() {
-    const timeline = document.querySelector<HTMLElement>("[data-timeline]");
-    if (!timeline) return;
-    let raf = 0;
-    const update = () => {
-      raf = 0;
-      const r = timeline.getBoundingClientRect();
-      const p = Math.min(1, Math.max(0, (innerHeight * 0.6 - r.top) / r.height));
-      timeline.style.setProperty("--tl-progress", p.toFixed(3));
-    };
-    const onScroll = () => (raf ||= requestAnimationFrame(update));
-    update();
-    addEventListener("scroll", onScroll, { passive: true });
-    document.addEventListener("astro:before-swap", () => removeEventListener("scroll", onScroll), { once: true });
-  }
-  document.addEventListener("astro:page-load", setup);
-</script>

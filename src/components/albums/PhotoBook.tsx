@@ -26,12 +26,19 @@ export interface Photo {
   height: number;
   alt: string;
   exif: string[];
+  taken?: string;
+  camera?: string;
 }
 export interface Album {
   slug: string;
   title: string;
   cover: Photo;
   photos: Photo[];
+  backdrop?: Photo;
+  location?: string;
+  category?: string;
+  dateRange?: string;
+  cameras?: string[];
 }
 
 type Face =
@@ -113,11 +120,12 @@ function Ornate({ className = '' }: { className?: string }) {
 function CoverArt({ album }: { album: Album }) {
   const ratio = album.cover.width / album.cover.height;
   return (
-    <div className="pb-cloth relative flex h-full w-full flex-col items-center px-[11%] pt-[15%] pb-[11%]">
-      <div className="pb-window relative w-full overflow-hidden" style={{ aspectRatio: String(Math.max(0.75, Math.min(ratio, 2))) }}>
+    <div className="pb-cloth relative flex h-full w-full flex-col items-center gap-[5%] px-[11%] pt-[9%] pb-[8%]">
+      {/* the photo window shrinks to the space left, so the cover works on landscape and portrait books */}
+      <div className="pb-window relative min-h-0 w-full shrink overflow-hidden" style={{ aspectRatio: String(Math.max(0.75, Math.min(ratio, 2))) }}>
         <img src={album.cover.src} alt="" className="h-full w-full object-cover" draggable={false} />
       </div>
-      <div className="mt-auto flex flex-col items-center gap-3">
+      <div className="mt-auto flex shrink-0 flex-col items-center gap-2">
         <CloverGlyph className="pb-foil size-[clamp(20px,13%,38px)]" />
         <p className="pb-foil text-center text-[clamp(0.6rem,4.2cqw,0.95rem)] font-semibold tracking-[0.32em]">{album.title}</p>
       </div>
@@ -252,7 +260,7 @@ function useViewport() {
 
 type Phase = 'from' | 'enter' | 'open' | 'leave';
 
-function BookViewer({ album, origin, onClosed, startPage }: { album: Album; origin: HTMLElement; onClosed: () => void; startPage?: number }) {
+export function BookViewer({ album, origin, onClosed, startPage }: { album: Album; origin: HTMLElement; onClosed: () => void; startPage?: number }) {
   const n = album.photos.length;
   const { w: vw, h: vh } = useViewport();
   const spreadMode = vw >= 820 && vw >= vh * 0.9;
