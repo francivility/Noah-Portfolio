@@ -156,6 +156,9 @@ export default function AlbumShowcase({ albums }: { albums: Album[] }) {
           />
         ))}
         <span className="sc-vignette" />
+        {/* ombré fades: the page dissolves into the photo at the top and back out at the bottom */}
+        <span className="sc-fade sc-fade--top" />
+        <span className="sc-fade sc-fade--bottom" />
       </div>
 
       {/* far-left vertical progress line */}

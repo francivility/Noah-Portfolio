@@ -1,7 +1,5 @@
 {
   "title": "Dallas Arboretum",
   "order": 3,
-  "featured": true,
-  "cover": "cover.jpg",
-  "backdrop": "04.jpg"
+  "featured": true
 }

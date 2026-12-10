@@ -9,6 +9,7 @@
   --sc-soft: rgb(241 245 242 / 0.82);
   --sc-mute: rgb(241 245 242 / 0.58);
   --sc-shade: 10 20 16; /* cool deep evergreen */
+  --sc-fade-h: clamp(7rem, 18vh, 12rem); /* height of the top / bottom ombré */
   --sc-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   /* spring with a soft overshoot (cubic-bezier fallback first, linear() spring where supported) */
   --sc-spring: cubic-bezier(0.34, 1.3, 0.64, 1);
@@ -17,7 +18,7 @@
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  min-height: clamp(660px, 100svh, 920px);
+  min-height: clamp(760px, calc(100svh + var(--sc-fade-h)), 1080px);
   color: var(--sc-ink);
   outline: none;
   touch-action: pan-y;
@@ -55,6 +56,56 @@
 }
 .sc-vignette {
   z-index: 2;
+}
+/* multi-stop ombré into / out of the page background (follows the light & dark theme) */
+.sc-fade {
+  position: absolute;
+  inset-inline: 0;
+  z-index: 3;
+  height: var(--sc-fade-h);
+  pointer-events: none;
+}
+.sc-fade--top {
+  top: -1px;
+  background: linear-gradient(to bottom,
+    color-mix(in srgb, var(--bg) 100%, transparent) 0%,
+    color-mix(in srgb, var(--bg) 98.7%, transparent) 8%,
+    color-mix(in srgb, var(--bg) 95.1%, transparent) 15%,
+    color-mix(in srgb, var(--bg) 89.6%, transparent) 22%,
+    color-mix(in srgb, var(--bg) 82.5%, transparent) 29%,
+    color-mix(in srgb, var(--bg) 74.1%, transparent) 35%,
+    color-mix(in srgb, var(--bg) 64.8%, transparent) 41%,
+    color-mix(in srgb, var(--bg) 55%, transparent) 47%,
+    color-mix(in srgb, var(--bg) 45%, transparent) 53%,
+    color-mix(in srgb, var(--bg) 35.2%, transparent) 59%,
+    color-mix(in srgb, var(--bg) 25.9%, transparent) 65%,
+    color-mix(in srgb, var(--bg) 17.5%, transparent) 71%,
+    color-mix(in srgb, var(--bg) 10.4%, transparent) 78%,
+    color-mix(in srgb, var(--bg) 4.9%, transparent) 85%,
+    color-mix(in srgb, var(--bg) 1.3%, transparent) 92%,
+    color-mix(in srgb, var(--bg) 0%, transparent) 100%
+  );
+}
+.sc-fade--bottom {
+  bottom: -1px;
+  background: linear-gradient(to top,
+    color-mix(in srgb, var(--bg) 100%, transparent) 0%,
+    color-mix(in srgb, var(--bg) 98.7%, transparent) 8%,
+    color-mix(in srgb, var(--bg) 95.1%, transparent) 15%,
+    color-mix(in srgb, var(--bg) 89.6%, transparent) 22%,
+    color-mix(in srgb, var(--bg) 82.5%, transparent) 29%,
+    color-mix(in srgb, var(--bg) 74.1%, transparent) 35%,
+    color-mix(in srgb, var(--bg) 64.8%, transparent) 41%,
+    color-mix(in srgb, var(--bg) 55%, transparent) 47%,
+    color-mix(in srgb, var(--bg) 45%, transparent) 53%,
+    color-mix(in srgb, var(--bg) 35.2%, transparent) 59%,
+    color-mix(in srgb, var(--bg) 25.9%, transparent) 65%,
+    color-mix(in srgb, var(--bg) 17.5%, transparent) 71%,
+    color-mix(in srgb, var(--bg) 10.4%, transparent) 78%,
+    color-mix(in srgb, var(--bg) 4.9%, transparent) 85%,
+    color-mix(in srgb, var(--bg) 1.3%, transparent) 92%,
+    color-mix(in srgb, var(--bg) 0%, transparent) 100%
+  );
 }
 .sc-vignette {
   position: absolute;
@@ -98,7 +149,7 @@
   display: grid;
   align-items: center;
   gap: 2.5rem;
-  padding: 7rem clamp(1.6rem, 5vw, 4.5rem) 1.5rem clamp(2.4rem, 6vw, 5rem);
+  padding: max(7rem, calc(var(--sc-fade-h) + 1.5rem)) clamp(1.6rem, 5vw, 4.5rem) 1.5rem clamp(2.4rem, 6vw, 5rem);
 }
 @media (min-width: 1280px) {
   .sc-inner {
@@ -432,7 +483,7 @@
   align-items: center;
   justify-content: flex-end;
   gap: 2.5rem;
-  padding: 1rem clamp(1.6rem, 5vw, 4.5rem) 2.75rem clamp(2.4rem, 6vw, 5rem);
+  padding: 1rem clamp(1.6rem, 5vw, 4.5rem) calc(var(--sc-fade-h) * 0.8) clamp(2.4rem, 6vw, 5rem);
 }
 .sc .sc-nav {
   position: relative;
@@ -544,7 +595,7 @@
 @media (max-width: 1279px) {
   .sc-inner {
     align-content: end;
-    padding-top: 6.5rem;
+    padding-top: max(6.5rem, calc(var(--sc-fade-h) + 1rem));
   }
   .sc-cards {
     overflow-x: auto;

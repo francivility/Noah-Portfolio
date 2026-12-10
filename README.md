@@ -45,7 +45,8 @@ src/assets/albums/laguna-beach/           ← its photos
 ```
 
 1. Create the folder `src/assets/albums/<album-name>/` (lowercase, dashes, e.g. `my-next-album`).
-2. Drop the photos in. They appear in the gallery **in filename order**, so name them `01.jpg`, `02.jpg`, … to control the order.
+2. Drop the photos in. They appear in the gallery **in filename order**, so name them `01.jpg`, `02.jpg`, … from the strongest shot to the supporting frames. **`01` is the lead hero shot:** it is the 3D book cover and the showcase background unless the JSON says otherwise.
+   A file whose name starts with `_` (e.g. `_title-card.jpg`) stays with the album but is not shown.
    Astro resizes and converts them to WebP automatically, so full-size camera files are fine.
    > iPhone **HEIC** files aren't supported. Export them as JPG first.
 3. Create `src/content/albums/<album-name>.json`:
@@ -54,48 +55,57 @@ src/assets/albums/laguna-beach/           ← its photos
    {
      "title": "LAGUNA BEACH",
      "order": 1,
-     "featured": true,
-     "cover": "cover.jpg"
+     "featured": true
    }
    ```
 
    * `title`: the album name, shown exactly as written.
    * `order`: position on the shelf and in the showcase (1 = first).
    * `featured` (optional): `true` puts the album in the homepage Top 3 showcase (at most 3).
-   * `cover` (optional): the file used for the book cover (e.g. a designed title card). It is not repeated in the gallery. Without it, the first photo is the cover and also stays in the gallery.
+   * `cover` (optional): a different file for the book cover. It is then not repeated in the gallery. Without it, `01` is the cover and also opens the gallery.
    * `location` (optional): where it was shot. It appears in the showcase and on the card badge.
-   * `backdrop` (optional): the photo that fills the homepage showcase background (defaults to the cover).
+   * `backdrop` (optional): a different photo for the homepage showcase background (defaults to the cover, i.e. `01`).
 
 An album only appears once its folder contains photos.
 
 **Share a specific album:** `/albums?album=laguna-beach` opens that album on page load. Add `&page=3` to jump to photo 3.
 
-## Album 1 — LAGUNA BEACH (added)
+## Curated photo order
 
-| File | Source |
-| --- | --- |
-| `cover.jpg` | "Moments in Laguna Beach, California" title image (book cover) |
-| `01.jpg` … `05.jpg` | the five photos, in the order sent |
+Each album runs from its strongest shot down to supporting and closing frames, judged on composition, light, impact, clarity and storytelling. Shot `01` is also the book cover and the showcase background. No photo was removed.
 
-## Album 2 — Manila Landscape (added)
+**Album 1 — LAGUNA BEACH** (5 photos)
 
-| File | Source |
-| --- | --- |
-| `01.png` … `06.jpg` | the six photos, in the order sent. The first (ferris wheel) is also the book cover |
-| `backdrop: 05.jpg` | the museum-statue shot fills the homepage showcase background |
+1. Lifeguard tower and flag under a deep blue sky (lead)
+2. Lone tree over the ocean
+3. Gallery visitors in the museum
+4. Palm trees against the sky
+5. Garden sculpture and hydrangeas
 
-No location is set because none was provided. Add `"location": "…"` to `src/content/albums/manila-landscape.json` to show one on the showcase badge.
-The camera details, and the showcase date range "Apr 2025 – Jun 2026", come from the photos' EXIF data. `01.png` has no EXIF, so its lightbox shows none.
+`_title-card.jpg`: the "Moments in Laguna Beach, California" title image, kept with the album but not shown.
 
-## Album 3 — Dallas Arboretum (added)
+**Album 2 — Manila Landscape** (6 photos)
 
-| File | Source |
-| --- | --- |
-| `cover.jpg` | "Dallas Arboretum — A Photography Series" title image (book cover only, not repeated in the gallery) |
-| `01.jpg` … `07.jpg` | the seven photos, in the order sent |
-| `backdrop: 04.jpg` | the lighthouse sunset fills the homepage showcase background and the card |
+1. Museum statue in a shaft of light (lead)
+2. Red lantern shop
+3. Wildflowers by the fence at sunset
+4. Chinatown arch street scene
+5. Ferris wheel (`05.png`, no EXIF)
+6. Visitors before a dark museum painting
 
-No location is set because none was provided. The showcase date "Jun 2024" and the three cameras (NIKON COOLPIX S2700, FUJIFILM X-T200, Canon EOS M200) come from the photos' EXIF data.
+**Album 3 — Dallas Arboretum** (7 photos)
+
+1. Lighthouse sunset silhouettes (lead)
+2. Skateboarders passing a shop window
+3. Airport lounge
+4. Harbor District homes at golden hour
+5. Ducks on the water beneath the bridge
+6. Two figures at sunset by the power lines
+7. Basketball at dusk
+
+`_title-card.jpg`: the "Dallas Arboretum — A Photography Series" title image, kept with the album but not shown.
+
+No locations are set for Manila Landscape or Dallas Arboretum because none were provided. Dates and camera names come from each photo's EXIF data.
 
 ## Portrait
 
@@ -130,11 +140,11 @@ Without credentials, the API answers with a clear message asking visitors to ema
 | 3D photo books on the `/albums` shelf | `src/components/albums/PhotoBook.tsx`, `src/styles/books.css` |
 | Album gallery: cover swings open into a raw, full-bleed scrolling gallery + lightbox (neutral palette) | `src/components/albums/AlbumGallery.tsx`, `src/styles/gallery.css` |
 | Photography stats: albums, photographs and featured collections, all computed from the album files | `src/components/StatsBar.astro` |
-| Top 3 albums: cinematic split-showcase (Ken Burns backdrops, staggered details, spring 3D book cards, word-safe titles) | `src/components/albums/AlbumShowcase.tsx`, `src/styles/showcase.css` |
+| Top 3 albums: cinematic split-showcase (ombré fades into and out of the page, Ken Burns backdrops, staggered details, spring 3D book cards, word-safe titles) | `src/components/albums/AlbumShowcase.tsx`, `src/styles/showcase.css` |
 | All albums shelf (`/albums`) | `src/components/Albums.astro`, `src/pages/albums.astro` |
 | Contact section / form / API | `src/components/Contact.astro`, `ContactForm.astro`, `src/pages/api/contact.ts`, `src/lib/validate.ts` |
 | Botanical footer | `src/components/Footer.astro` |
-| Shrinking navbar (collapses on scroll, opens on hover/tap/focus) | `src/components/Nav.astro` |
+| Navbar: always-visible frosted pill on phones and tablets (44px targets); collapses to a badge only on mouse desktops; sliding active-section highlight with a yellow dot | `src/components/Nav.astro` |
 | Site-wide glowing particles + drifting multi-tone leaves | `src/components/Ambient.astro` |
 | Minimal swaying corner grass tufts | `src/components/CornerTufts.astro` |
 | Photographer quotes: borderless marquee at 60 px/s that pauses only on hover or touch | `src/components/QuotesCarousel.astro` |

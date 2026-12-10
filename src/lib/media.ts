@@ -3,6 +3,8 @@
  *  - Portrait:  first image in src/assets/portrait/
  *  - Backdrops: optional src/assets/backdrops/hero.* and footer.*
  *  - Albums:    src/content/albums/<album>.json + every image in src/assets/albums/<album>/
+ *               Photos are ordered by filename (01 = lead hero shot, which is also the book
+ *               cover and showcase backdrop unless the JSON says otherwise).
  *               An album only appears once its folder contains photos — no placeholders.
  *               Camera metadata is read from each file's EXIF (never typed in by hand).
  */
@@ -128,7 +130,10 @@ export function getAlbums(): Promise<BookAlbum[]> {
     const books = await Promise.all(
       sorted.map(async (entry): Promise<BookAlbum | null> => {
         const prefix = `/src/assets/albums/${entry.id}/`;
-        const keys = Object.keys(albumFiles).filter((k) => k.startsWith(prefix)).sort(byName);
+        // files starting with "_" (e.g. a designed title card) are kept with the album but not shown
+        const keys = Object.keys(albumFiles)
+          .filter((k) => k.startsWith(prefix) && !path.posix.basename(k).startsWith('_'))
+          .sort(byName);
         if (!keys.length) return null; // folder still empty → album not shown
         const title = entry.data.title;
         const coverKey = (entry.data.cover && keys.find((k) => path.posix.basename(k) === entry.data.cover)) || keys[0];
