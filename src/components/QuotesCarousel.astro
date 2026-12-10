@@ -1,115 +1,56 @@
 ---
 /**
- * Horizontal-scrolling quotes by renowned photographers (after Featured Albums).
+ * Photographer quotes — a borderless, continuous marquee (after the Top 3 Albums).
  * Every quote was checked against a published source before being added — see `source`.
  *  - Ansel Adams, Henri Cartier-Bresson, Dorothea Lange, Diane Arbus: Wikiquote "sourced" entries
  *  - Sebastião Salgado: TED Blog Q&A, 1 May 2013 (his own words)
  *  - Fan Ho: M+ museum video interview, 9 Nov 2017 (his own words)
- * Interaction: native touch swipe + scroll-snap, mouse drag, arrow buttons, dots, ←/→ keys, trackpad.
+ *
+ * Motion: a GPU-composited transform loop at a normal marquee pace. It never depends on page
+ * scrolling (Lenis / scroll listeners can't stall it) and pauses only while a visitor hovers or
+ * touches a quote. Reduced-motion visitors get a static, swipeable row.
  */
 import CloverMark from './CloverMark.astro';
 import CornerTufts from './CornerTufts.astro';
 
 const quotes = [
-  {
-    text: 'There are always two people in every picture: the photographer and the viewer.',
-    author: 'Ansel Adams',
-    source: 'Playboy interview, 1983',
-    accent: 'var(--leaf)',
-  },
-  {
-    text: 'The camera is an instrument that teaches people how to see without a camera.',
-    author: 'Dorothea Lange',
-    source: 'Dorothea Lange: A Photographer’s Life, 1978',
-    accent: 'var(--mint)',
-  },
-  {
-    text: 'The picture-story involves a joint operation of the brain, the eye and the heart.',
-    author: 'Henri Cartier-Bresson',
-    source: 'The Decisive Moment, 1952',
-    accent: 'var(--lime)',
-  },
-  {
-    text: 'It was a language that didn’t need any translation because photography can be read in many languages.',
-    author: 'Sebastião Salgado',
-    source: 'TED Blog interview, 2013',
-    accent: 'var(--mint)',
-  },
-  {
-    text: 'I consider photography as the art of light.',
-    author: 'Fan Ho',
-    source: 'M+ interview, 2017',
-    accent: 'var(--emerald)',
-  },
-  {
-    text: 'A photograph is a secret about a secret. The more it tells you, the less you know.',
-    author: 'Diane Arbus',
-    source: 'Diane Arbus: Revelations, 2003',
-    accent: 'var(--lime)',
-  },
+  { text: 'There are always two people in every picture: the photographer and the viewer.', author: 'Ansel Adams', source: 'Playboy interview, 1983' },
+  { text: 'The camera is an instrument that teaches people how to see without a camera.', author: 'Dorothea Lange', source: 'Dorothea Lange: A Photographer’s Life, 1978' },
+  { text: 'The picture-story involves a joint operation of the brain, the eye and the heart.', author: 'Henri Cartier-Bresson', source: 'The Decisive Moment, 1952' },
+  { text: 'It was a language that didn’t need any translation because photography can be read in many languages.', author: 'Sebastião Salgado', source: 'TED Blog interview, 2013' },
+  { text: 'I consider photography as the art of light.', author: 'Fan Ho', source: 'M+ interview, 2017' },
+  { text: 'A photograph is a secret about a secret. The more it tells you, the less you know.', author: 'Diane Arbus', source: 'Diane Arbus: Revelations, 2003' },
 ];
 ---
 
-<section id="quotes" class="quotes relative overflow-hidden py-24 sm:py-32" aria-labelledby="quotes-title">
-  <div class="pointer-events-none absolute inset-0 -z-10" aria-hidden="true">
-    <div class="absolute top-1/2 left-1/4 h-[60%] w-[45%] -translate-y-1/2 rounded-full bg-[var(--leaf)] opacity-[0.07] blur-[120px]"></div>
-    <div class="absolute top-1/2 right-[10%] h-[50%] w-[35%] -translate-y-1/2 rounded-full bg-[var(--sun)] opacity-[0.06] blur-[120px]"></div>
-  </div>
-
+<section id="quotes" class="quotes relative overflow-hidden py-24 sm:py-28" aria-labelledby="quotes-title">
   <div class="mx-auto max-w-6xl px-4 text-center" data-reveal>
     <p class="eyebrow glass"><CloverMark size={14} variant="outline" class="text-mint" />Words on Photography</p>
     <h2 id="quotes-title" class="section-title mt-6">Through <span class="hl-warm">their</span> lens</h2>
-    <p class="mt-4 text-sm text-ink-mute">Drifting slowly — hover or touch to pause · drag or use the arrows</p>
   </div>
 
-  <div class="relative mt-14" data-reveal>
-    <div
-      class="qc-track"
-      data-qc-track
-      tabindex="0"
-      role="region"
-      aria-roledescription="carousel"
-      aria-label="Quotes by renowned photographers"
-    >
+  <div class="marquee mt-14" data-marquee data-reveal>
+    <div class="marquee-row" data-marquee-row>
       {
-        [...quotes, ...quotes].map((q, i) => (
-          <figure
-            class="qc-card"
-            data-qc-card
-            data-index={i % quotes.length}
-            data-clone={i >= quotes.length ? '' : undefined}
-            aria-hidden={i >= quotes.length ? 'true' : undefined}
-            style={`--accent:${q.accent}`}
-            aria-roledescription="slide"
-            aria-label={`${(i % quotes.length) + 1} of ${quotes.length}`}
-          >
-            <span class="qc-mark" aria-hidden="true">“</span>
-            <blockquote>
-              <p class="qc-text">{q.text}</p>
-            </blockquote>
-            <figcaption class="qc-cap">
-              <span class="qc-author">{q.author}</span>
-              <span class="qc-source">{q.source}</span>
-            </figcaption>
-          </figure>
+        [0, 1].map((copy) => (
+          <ul class="marquee-set" aria-hidden={copy === 1 ? 'true' : undefined}>
+            {quotes.map((q) => (
+              <li class="mq-item">
+                <figure>
+                  <blockquote>
+                    <p class="mq-text">“{q.text}”</p>
+                  </blockquote>
+                  <figcaption class="mq-cap">
+                    <span class="mq-author">{q.author}</span>
+                    <span class="mq-source">{q.source}</span>
+                  </figcaption>
+                </figure>
+                <CloverMark size={18} variant="outline" strokeWidth={1.4} class="mq-sep" />
+              </li>
+            ))}
+          </ul>
         ))
       }
-    </div>
-
-    <div class="mt-10 flex items-center justify-center gap-5 px-4">
-      <button type="button" class="qc-btn glass" data-qc-prev aria-label="Previous quote" data-press>
-        <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg>
-      </button>
-      <div class="flex items-center gap-2" role="tablist" aria-label="Choose a quote">
-        {
-          quotes.map((q, i) => (
-            <button type="button" class="qc-dot" data-qc-dot={i} role="tab" aria-label={`Quote by ${q.author}`} style={`--accent:${q.accent}`} />
-          ))
-        }
-      </div>
-      <button type="button" class="qc-btn glass" data-qc-next aria-label="Next quote" data-press>
-        <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
-      </button>
     </div>
   </div>
 
@@ -117,249 +58,117 @@ const quotes = [
 </section>
 
 <style>
-  .qc-track {
-    --card: clamp(280px, 80vw, 520px);
-    --gap: clamp(1rem, 3vw, 1.75rem);
-    display: flex;
-    gap: var(--gap);
-    overflow-x: auto;
-    overscroll-behavior-x: contain;
-    scroll-snap-type: none; /* continuous drift — no snapping */
-    padding: 1.5rem calc((100% - var(--card)) / 2) 2rem;
-    scrollbar-width: none;
-    cursor: grab;
-    -webkit-overflow-scrolling: touch;
-  }
-  .qc-track::-webkit-scrollbar {
-    display: none;
-  }
-  .qc-track:focus-visible {
-    outline-offset: -4px;
-  }
-  .qc-track.is-dragging {
-    cursor: grabbing;
-    user-select: none;
-  }
-  .qc-card {
+  .marquee {
     position: relative;
-    flex: 0 0 var(--card);
-    scroll-snap-align: center;
+    overflow: hidden;
+    /* soft fade at both edges instead of hard borders */
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+    touch-action: pan-y;
+  }
+  .marquee-row {
     display: flex;
-    flex-direction: column;
-    min-height: 19rem;
-    padding: 2.2rem 2rem 1.8rem;
-    border-radius: 30px;
-    background: linear-gradient(160deg, color-mix(in oklab, var(--surface-2) 92%, var(--accent)), var(--surface));
-    border: 1px solid color-mix(in oklab, var(--accent) 30%, var(--line));
-    box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 0.06),
-      0 24px 50px -28px rgb(0 0 0 / 0.55);
-    opacity: 0.62;
-    transform: scale(0.95);
-    transition:
-      opacity 1.4s ease,
-      transform 1.6s cubic-bezier(0.25, 0.8, 0.25, 1),
-      border-color 0.5s ease;
+    width: max-content;
+    will-change: transform;
   }
-  .qc-card.is-active {
-    opacity: 1;
-    transform: none;
-    border-color: color-mix(in oklab, var(--accent) 55%, var(--line));
+  .marquee-set {
+    display: flex;
+    flex-shrink: 0;
   }
-  .qc-card::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 2rem;
-    right: 2rem;
-    height: 2px;
-    border-radius: 2px;
-    background: linear-gradient(90deg, transparent, var(--accent), transparent);
-    opacity: 0.8;
+  .mq-item {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
   }
-  .qc-mark {
+  .mq-item figure {
+    width: clamp(17rem, 70vw, 30rem);
+    padding: 0.5rem clamp(1.25rem, 3vw, 2.5rem);
+  }
+  /* borderless, box-less typography */
+  .mq-text {
     font-family: var(--font-serif);
-    font-size: 4.5rem;
-    line-height: 0.6;
-    color: var(--accent);
-    height: 2rem;
-  }
-  .qc-text {
-    margin-top: 0.8rem;
-    font-family: var(--font-serif);
-    font-size: clamp(1.45rem, 3.2vw, 1.95rem);
-    line-height: 1.22;
+    font-size: clamp(1.45rem, 2.6vw, 2rem);
+    line-height: 1.25;
     color: var(--ink);
     text-wrap: pretty;
   }
-  .qc-cap {
-    margin-top: auto;
-    padding-top: 1.6rem;
+  .mq-cap {
+    margin-top: 1.1rem;
     display: flex;
     flex-direction: column;
-    gap: 0.25rem;
+    gap: 0.2rem;
   }
-  .qc-author {
-    font-size: 0.8rem;
+  .mq-author {
+    font-size: 0.78rem;
     font-weight: 700;
     letter-spacing: 0.22em;
     text-transform: uppercase;
-    color: color-mix(in oklab, var(--accent) 62%, var(--ink));
+    color: var(--mint);
   }
-  .qc-source {
+  .mq-source {
     font-size: 0.78rem;
     font-style: italic;
     color: var(--ink-mute);
   }
-  .qc-btn {
-    display: grid;
-    place-items: center;
-    width: 3rem;
-    height: 3rem;
-    border-radius: 999px;
+  .mq-item :global(.mq-sep) {
+    flex-shrink: 0;
+    color: var(--mint);
+    opacity: 0.55;
   }
-  .qc-btn:disabled {
-    opacity: 0.35;
+  .mq-item:hover .mq-author {
+    color: var(--sun-ink); /* isolated yellow hover highlight */
   }
-  .qc-dot {
-    width: 0.55rem;
-    height: 0.55rem;
-    border-radius: 999px;
-    background: var(--line-strong);
-    transition:
-      width 0.45s cubic-bezier(0.34, 1.56, 0.64, 1),
-      background-color 0.3s;
-  }
-  .qc-dot[aria-selected='true'] {
-    width: 1.8rem;
-    background: var(--sun); /* yellow active indicator — isolated accent */
+
+  @media (prefers-reduced-motion: reduce) {
+    .marquee {
+      overflow-x: auto;
+    }
   }
 </style>
 
 <script>
   /**
-   * Continuous slow-motion drift (seamless loop over a duplicated set).
-   * Pauses on hover / touch / focus / drag, while off-screen or in a background tab,
-   * and resumes gently. Arrows, dots, keys and drag still work. Reduced motion: no drift.
+   * Continuous marquee: translateX on a GPU layer, time-based (px per second) so it keeps a steady
+   * pace regardless of frame rate or page scrolling. Pauses only on hover / touch of the quotes,
+   * easing to a stop and back to speed. Skips work while off-screen or in a background tab.
    */
   function setup() {
-    const track = document.querySelector<HTMLElement>('[data-qc-track]');
-    if (!track || track.dataset.bound) return;
-    track.dataset.bound = '1';
-    const cards = Array.from(track.querySelectorAll<HTMLElement>('[data-qc-card]'));
-    const n = cards.length / 2;
-    const dots = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-qc-dot]'));
-    const prev = document.querySelector<HTMLButtonElement>('[data-qc-prev]')!;
-    const next = document.querySelector<HTMLButtonElement>('[data-qc-next]')!;
-    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const SPEED = 18; // px per second — slow, readable drift
+    const root = document.querySelector<HTMLElement>('[data-marquee]');
+    const row = root?.querySelector<HTMLElement>('[data-marquee-row]');
+    if (!root || !row || root.dataset.bound) return;
+    root.dataset.bound = '1';
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
-    const centerOf = (el: HTMLElement) => el.offsetLeft + el.offsetWidth / 2;
-    const setWidth = () => cards[n].offsetLeft - cards[0].offsetLeft; // width of one full set
-    let pos = 0; // float scroll position (scrollLeft alone rounds to whole pixels)
-    let active = 0;
-    let hover = false, touching = false, focused = false, dragging = false, visible = true;
-    let resumeAt = 0;
-    let animating = false; // a button/dot jump is in progress
+    const SPEED = 60; // px per second — a normal, readable marquee pace
+    const firstSet = row.firstElementChild as HTMLElement;
+    let setWidth = firstSet.getBoundingClientRect().width;
+    new ResizeObserver(() => (setWidth = firstSet.getBoundingClientRect().width)).observe(firstSet);
 
-    const wrap = () => {
-      const w = setWidth();
-      if (w <= 0) return;
-      if (pos >= w) pos -= w;
-      if (pos < 0) pos += w;
-      track.scrollLeft = pos;
-    };
-    const sync = () => {
-      const mid = track.scrollLeft + track.clientWidth / 2;
-      let best = 0, bestD = Infinity;
-      cards.forEach((c, i) => { const d = Math.abs(centerOf(c) - mid); if (d < bestD) (bestD = d), (best = i); });
-      active = best;
-      const idx = best % n;
-      cards.forEach((c, i) => c.classList.toggle('is-active', i === best));
-      dots.forEach((d, i) => d.setAttribute('aria-selected', String(i === idx)));
-    };
+    let x = 0;
+    let speed = SPEED;
+    let held = false; // hover or touch
+    let visible = true;
+    root.addEventListener('pointerenter', (e) => e.pointerType === 'mouse' && (held = true));
+    root.addEventListener('pointerleave', (e) => e.pointerType === 'mouse' && (held = false));
+    root.addEventListener('touchstart', () => (held = true), { passive: true });
+    const release = () => (held = false);
+    root.addEventListener('touchend', release, { passive: true });
+    root.addEventListener('touchcancel', release, { passive: true });
+    new IntersectionObserver(([e]) => (visible = e.isIntersecting), { rootMargin: '200px' }).observe(root);
 
-    // smooth jump to a card (used by arrows / dots / keys), then the drift carries on from there
-    const glideTo = (i: number) => {
-      const target = centerOf(cards[Math.max(0, Math.min(cards.length - 1, i))]) - track.clientWidth / 2;
-      const from = pos;
-      const t0 = performance.now();
-      animating = true;
-      resumeAt = performance.now() + 3200;
-      const step = (now: number) => {
-        const k = Math.min(1, (now - t0) / 900);
-        const e = 1 - Math.pow(1 - k, 3);
-        pos = from + (target - from) * e;
-        track.scrollLeft = pos;
-        if (k < 1) requestAnimationFrame(step);
-        else (animating = false), wrap();
-      };
-      requestAnimationFrame(step);
-    };
-    const go = (d: number) => {
-      let i = active + d;
-      if (i >= cards.length) i -= n;
-      if (i < 0) i += n;
-      glideTo(i);
-    };
-    prev.addEventListener('click', () => go(-1));
-    next.addEventListener('click', () => go(1));
-    dots.forEach((d, i) => d.addEventListener('click', () => glideTo(active >= n ? i + n : i)));
-    track.addEventListener('keydown', (e) => {
-      if (e.key === 'ArrowRight') (e.preventDefault(), go(1));
-      if (e.key === 'ArrowLeft') (e.preventDefault(), go(-1));
-    });
-
-    // pause triggers
-    track.addEventListener('pointerenter', (e) => e.pointerType === 'mouse' && (hover = true));
-    track.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') { hover = false; resumeAt = performance.now() + 700; } });
-    track.addEventListener('touchstart', () => (touching = true), { passive: true });
-    track.addEventListener('touchend', () => { touching = false; pos = track.scrollLeft; resumeAt = performance.now() + 3000; }, { passive: true });
-    const section = track.closest('section')!;
-    section.addEventListener('focusin', (e) => (focused = (e.target as Element).matches(':focus-visible'))); // keyboard focus only
-    section.addEventListener('focusout', () => { focused = false; resumeAt = performance.now() + 1500; });
-    // native scrolling (touch swipe / trackpad) moves the drift position too
-    track.addEventListener('scroll', () => { if (!animating && !dragging && Math.abs(track.scrollLeft - pos) > 2) { pos = track.scrollLeft; resumeAt = performance.now() + 2500; } sync(); }, { passive: true });
-    new IntersectionObserver(([e]) => (visible = e.isIntersecting)).observe(track);
-
-    // mouse drag
-    let startX = 0, startPos = 0;
-    track.addEventListener('pointerdown', (e) => {
-      if (e.pointerType !== 'mouse' || e.button !== 0) return;
-      dragging = true; startX = e.clientX; startPos = pos;
-      track.setPointerCapture(e.pointerId);
-      track.classList.add('is-dragging');
-    });
-    track.addEventListener('pointermove', (e) => { if (dragging) { pos = startPos - (e.clientX - startX); wrap(); } });
-    const endDrag = (e: PointerEvent) => {
-      if (!dragging) return;
-      dragging = false;
-      if (track.hasPointerCapture(e.pointerId)) track.releasePointerCapture(e.pointerId);
-      track.classList.remove('is-dragging');
-      resumeAt = performance.now() + 1500;
-    };
-    track.addEventListener('pointerup', endDrag);
-    track.addEventListener('pointercancel', endDrag);
-
-    // the drift loop
     let last = performance.now();
-    let speedNow = 0; // eased speed → gentle start/stop instead of abrupt halts
-    const loop = (now: number) => {
-      const dt = Math.min(0.05, (now - last) / 1000);
+    const frame = (now: number) => {
+      const dt = Math.min(0.1, (now - last) / 1000);
       last = now;
-      const paused = reduced || hover || touching || focused || dragging || animating || !visible || document.hidden || now < resumeAt;
-      speedNow += ((paused ? 0 : SPEED) - speedNow) * Math.min(1, dt * 2.5);
-      if (speedNow > 0.05 && !animating && !dragging) {
-        pos += speedNow * dt;
-        wrap();
+      if (visible && !document.hidden) {
+        speed += ((held ? 0 : SPEED) - speed) * Math.min(1, dt * 6); // gentle ease to/from a stop
+        x -= speed * dt;
+        if (setWidth > 0 && -x >= setWidth) x += setWidth; // seamless loop
+        row.style.transform = `translate3d(${x.toFixed(2)}px,0,0)`;
       }
-      requestAnimationFrame(loop);
+      requestAnimationFrame(frame);
     };
-    requestAnimationFrame(() => {
-      pos = track.scrollLeft;
-      sync();
-      requestAnimationFrame(loop);
-    });
+    requestAnimationFrame(frame);
   }
   document.addEventListener('astro:page-load', setup);
 </script>

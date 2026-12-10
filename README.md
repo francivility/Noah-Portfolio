@@ -73,6 +73,16 @@ An album only appears once its folder contains photos.
 | `cover.jpg` | "Moments in Laguna Beach, California" title image (book cover) |
 | `01.jpg` … `05.jpg` | the five photos, in the order sent |
 
+## Album 2 — Manila Landscape (added)
+
+| File | Source |
+| --- | --- |
+| `01.png` … `06.jpg` | the six photos, in the order sent. The first (ferris wheel) is also the book cover |
+| `backdrop: 05.jpg` | the museum-statue shot fills the homepage showcase background |
+
+No location is set because none was provided. Add `"location": "…"` to `src/content/albums/manila-landscape.json` to show one on the showcase badge.
+The camera details, and the showcase date range "Apr 2025 – Jun 2026", come from the photos' EXIF data. `01.png` has no EXIF, so its page shows none.
+
 ## Portrait
 
 `src/assets/portrait/portrait.jpg` (the first image in that folder is used). It appears next to the resume in the About section.
@@ -104,7 +114,7 @@ Without credentials, the API answers with a clear message asking visitors to ema
 | Resume content (verbatim) | `src/data/site.ts` |
 | Hero: NOAH HAGAD on depth planes (trees behind and in front) + glass clovers | `src/components/Hero.astro`, `src/components/three/HeroClover.tsx`, `CloverSculpture.tsx` |
 | 3D photo books (shelf, empty slots, open/close, full-spread pages, swipe) | `src/components/albums/PhotoBook.tsx`, `src/styles/books.css` |
-| Photography stats (albums + photographs, computed from the album files) | `src/components/StatsBar.astro` |
+| Photography stats: albums, photographs and featured collections, all computed from the album files | `src/components/StatsBar.astro` |
 | Top 3 albums: cinematic split-showcase with landscape book-cover cards | `src/components/albums/AlbumShowcase.tsx`, `src/styles/showcase.css` |
 | All albums shelf (`/albums`) | `src/components/Albums.astro`, `src/pages/albums.astro` |
 | Contact section / form / API | `src/components/Contact.astro`, `ContactForm.astro`, `src/pages/api/contact.ts`, `src/lib/validate.ts` |
@@ -112,7 +122,7 @@ Without credentials, the API answers with a clear message asking visitors to ema
 | Shrinking navbar (collapses on scroll, opens on hover/tap/focus) | `src/components/Nav.astro` |
 | Site-wide glowing particles + drifting multi-tone leaves | `src/components/Ambient.astro` |
 | Minimal swaying corner grass tufts | `src/components/CornerTufts.astro` |
-| Photographer quotes, continuous slow drift that pauses on hover/touch (after Featured Albums) | `src/components/QuotesCarousel.astro` |
+| Photographer quotes: borderless marquee at 60 px/s that pauses only on hover or touch | `src/components/QuotesCarousel.astro` |
 | Noah's 3D animated closing quote | `src/components/ClosingQuote.astro` (used in the footer) |
 | Mist-slate filigree + clover corner frames | `src/components/OrnateFrame.astro` (pages), `Ornate` in `PhotoBook.tsx` (books) |
 | About: portrait + basic info, full profile behind "Know More" | `src/components/About.astro` |

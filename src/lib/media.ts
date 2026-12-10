@@ -117,7 +117,9 @@ export function getAlbums(): Promise<BookAlbum[]> {
         if (!keys.length) return null; // folder still empty → album not shown
         const title = entry.data.title;
         const coverKey = (entry.data.cover && keys.find((k) => path.posix.basename(k) === entry.data.cover)) || keys[0];
-        const pageKeys = keys.filter((k) => k !== coverKey || keys.length === 1);
+        // A dedicated cover file (JSON `cover`) is used only on the cover; otherwise the first
+        // photo doubles as the cover AND stays inside the book.
+        const pageKeys = entry.data.cover ? keys.filter((k) => k !== coverKey || keys.length === 1) : keys;
         const [cover, ...photos] = await Promise.all([
           toPhoto(coverKey, `${title} — cover`),
           ...pageKeys.map((k, i) => toPhoto(k, `${title} — photo ${i + 1} of ${pageKeys.length}`)),
