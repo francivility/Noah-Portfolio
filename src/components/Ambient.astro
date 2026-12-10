@@ -68,6 +68,10 @@ const leaf = leafPath(10);
     pointer-events: none;
     contain: strict;
   }
+  /* paused while the page is scrolling (see markScrolling in src/scripts/app.ts) */
+  .ambient[data-scrolling] :global(*) {
+    animation-play-state: paused;
+  }
   @media (max-width: 767px) {
     .desk-only {
       display: none;

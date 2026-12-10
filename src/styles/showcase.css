@@ -344,17 +344,33 @@
     4px 4px 0 -1px #d9dfdb,
     6px 6px 0 -1px #c4ccc7,
     0 22px 46px -18px rgb(0 0 0 / 0.75);
-  filter: brightness(0.68) saturate(0.9);
   transform-origin: left center; /* hinged on the spine */
   transform: translate3d(0, 0, 0) rotateY(-12deg) scale(0.94);
+  will-change: transform; /* own GPU layer: the spring glide never repaints */
+  /* only GPU-friendly properties animate (no filter / box-shadow tweening) */
   transition:
     width 0.8s var(--sc-spring),
     transform 0.8s var(--sc-spring),
-    filter 0.5s ease,
-    box-shadow 0.6s ease,
     outline-color 0.4s ease;
   outline: 1px solid transparent;
   outline-offset: 8px;
+}
+/* inactive covers are dimmed by a fading overlay (opacity is composited; a filter is not) */
+.sc .sc-cards .sc-card:not(.sc-slot)::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  background: rgb(4 10 8);
+  opacity: 0.34;
+  pointer-events: none;
+  transition: opacity 0.5s ease;
+}
+.sc .sc-cards .sc-card:not(.sc-slot):not(.is-active):hover::after {
+  opacity: 0.06;
+}
+.sc .sc-cards .sc-card.is-active::after {
+  opacity: 0;
 }
 @supports (transition-timing-function: linear(0, 1)) {
   .sc {
@@ -369,12 +385,10 @@
   object-fit: cover;
 }
 .sc .sc-cards .sc-card:not(.sc-slot):not(.is-active):hover {
-  filter: brightness(0.95);
   transform: translate3d(0, -4px, 0) rotateY(-6deg) scale(0.97);
 }
 .sc .sc-cards .sc-card.is-active {
   width: 18rem;
-  filter: none;
   outline-color: var(--sun); /* active badge ring */
   transform: translate3d(0, -10px, 0) rotateY(-4deg) scale(1);
   box-shadow:
@@ -385,7 +399,7 @@
 }
 .sc .sc-cards .sc-card:not(.sc-slot):active {
   transform: translate3d(0, -6px, 0) rotateY(-4deg) scale(0.97);
-  filter: none;
+  filter: none; /* override the global button press brightness */
   transition-duration: 0.15s;
 }
 /* light sweep across the cover when it takes focus */

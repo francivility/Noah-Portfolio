@@ -26,6 +26,7 @@
   height: var(--h);
   perspective: 1300px;
   animation: book-float 6s ease-in-out infinite;
+  will-change: translate; /* the gentle float runs on the GPU */
 }
 .sb-body {
   --ry: 22deg;
@@ -35,6 +36,7 @@
   transform-style: preserve-3d;
   transform: rotateX(var(--rx)) rotateY(var(--ry));
   transition: transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+  will-change: transform; /* the pointer tilt is a pure GPU transform */
 }
 .shelf-book:hover .sb-body {
   transition-duration: 0.18s;
@@ -101,9 +103,10 @@
   right: 2%;
   bottom: -30px;
   height: 34px;
-  background: radial-gradient(closest-side, rgb(0 0 0 / 0.5), transparent);
-  filter: blur(6px);
+  /* soft edge comes from the gradient itself — no blur filter to re-rasterise */
+  background: radial-gradient(closest-side, rgb(0 0 0 / 0.42), rgb(0 0 0 / 0.16) 60%, transparent);
   animation: shadow-float 6s ease-in-out infinite;
+  will-change: opacity, scale;
 }
 /* ---------------- archive layout (/albums) ---------------- */
 /* a responsive grid: 1 column on phones, 2 on tablets, 3 on wide screens — any number of albums */

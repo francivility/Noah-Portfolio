@@ -23,7 +23,7 @@ const reducedMotion = () => typeof matchMedia !== 'undefined' && matchMedia('(pr
 type Lenis = { stop(): void; start(): void };
 const lenis = () => (window as unknown as { __lenis?: Lenis }).__lenis;
 
-const srcSet = (p: Photo) => `${p.src} ${Math.min(p.width, 1400)}w, ${p.full} ${Math.min(p.width, 2400)}w`;
+const srcSet = (p: Photo) => `${p.src} ${p.srcWidth}w, ${p.full} ${p.fullWidth}w`;
 
 function Icon({ d }: { d: string }) {
   return (
@@ -145,6 +145,7 @@ function Lightbox({ album, index, onIndex, onClose }: { album: Album; index: num
           alt={photo.alt}
           draggable={false}
           decoding="async"
+          fetchPriority="high"
         />
       </div>
 
@@ -359,7 +360,10 @@ export function AlbumGallery({
                     width={p.width}
                     height={p.height}
                     alt={p.alt}
-                    loading={Math.abs(i - startIndex) < 2 ? 'eager' : 'lazy'}
+                    // the photo the gallery opens on loads first; everything below the fold waits
+                    // until it is about to scroll into view
+                    loading={i === startIndex ? 'eager' : 'lazy'}
+                    fetchPriority={i === startIndex ? 'high' : 'auto'}
                     decoding="async"
                     draggable={false}
                   />

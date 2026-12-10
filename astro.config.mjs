@@ -19,6 +19,12 @@ export default defineConfig({
   output: 'static',
   adapter: onVercel ? vercel() : node({ mode: 'standalone' }),
 
+  // mozjpeg: smaller JPEGs at the same quality. Album photos are served as optimized JPEG because
+  // it keeps Noah's fine film grain intact (WebP smooths grain away at comparable sizes).
+  image: {
+    service: { entrypoint: 'astro/assets/services/sharp', config: { jpeg: { mozjpeg: true } } },
+  },
+
   integrations: [react()],
   prefetch: { prefetchAll: false, defaultStrategy: 'hover' },
 

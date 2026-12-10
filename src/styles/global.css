@@ -327,3 +327,10 @@ nav a {
 nav a:active {
   scale: 0.92;
 }
+
+/* Sections scrolled far off-screen pause their decorative animations (set by src/scripts/app.ts) */
+[data-offscreen] *,
+[data-offscreen] *::before,
+[data-offscreen] *::after {
+  animation-play-state: paused !important;
+}

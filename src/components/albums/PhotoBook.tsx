@@ -14,8 +14,9 @@ import { AlbumGallery } from './AlbumGallery';
 
 export interface Photo {
   src: string;
+  srcWidth: number;
   full: string;
-  tiny: string;
+  fullWidth: number;
   width: number;
   height: number;
   alt: string;
@@ -92,7 +93,7 @@ function CoverArt({ album }: { album: Album }) {
     <div className="pb-cloth relative flex h-full w-full flex-col items-center gap-[5%] px-[11%] pt-[9%] pb-[8%]">
       {/* the photo window shrinks to the space left, so the cover works on landscape and portrait books */}
       <div className="pb-window relative min-h-0 w-full shrink overflow-hidden" style={{ aspectRatio: String(Math.max(0.75, Math.min(ratio, 2))) }}>
-        <img src={album.cover.src} alt="" className="h-full w-full object-cover" draggable={false} />
+        <img src={album.cover.src} alt="" className="h-full w-full object-cover" draggable={false} loading="lazy" decoding="async" />
       </div>
       <div className="mt-auto flex shrink-0 flex-col items-center gap-2">
         <CloverGlyph className="pb-foil size-[clamp(20px,13%,38px)]" />

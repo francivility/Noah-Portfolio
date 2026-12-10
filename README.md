@@ -176,6 +176,17 @@ npx astro add node --yes
 npm install nodemailer && npm install -D @types/nodemailer
 ```
 
+## Images & performance
+
+* **Album photos:** oversized camera originals are resized at build time to a longest edge of **2200 px** (full screens, Retina/4K) and **1280 px** (cards, phones). They are saved as optimized JPEG (mozjpeg) at **q84 / q80**, with the original aspect ratio kept and nothing cropped. JPEG is used rather than WebP because it keeps the fine film grain in these edits. A JPEG that is already within a size cap is served exactly as delivered (`src/lib/media.ts`).
+* **Loading:** the photo a gallery opens on loads first (`fetchpriority="high"`). Every other gallery photo, card and cover is `loading="lazy"` and `decoding="async"`. Showcase backgrounds only get an image source when they're active or next in line.
+* **Smooth scrolling:**
+  * Decorative CSS animations pause while their section is off-screen.
+  * The floating particles pause while the page is actively scrolling.
+  * Parallax reads all positions before it writes any transforms.
+  * 3D books and showcase cards are GPU layers, and only transform and opacity animate.
+* **Galleries and the lightbox** are removed from the page entirely when closed.
+
 ## Palette
 
 **Site:** cool, muted greens only (evergreen charcoal and spruce in dark mode; misty white, cool pine, eucalyptus and sage in light mode) with crisp off-white and deep forest-green text.

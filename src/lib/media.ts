@@ -36,9 +36,10 @@ export function getBackdrop(name: 'hero' | 'footer'): ImageMetadata | null {
 /* ------------------------------------------------------------------ */
 
 export interface BookPhoto {
-  src: string; // single-page size (phones, shelf covers)
-  full: string; // full-spread size (desktop)
-  tiny: string; // 48px — blurred bleed behind photos that don't match the page shape
+  src: string; // web size: longest edge 1280px (cards, covers, phones)
+  srcWidth: number;
+  full: string; // full size: longest edge 2200px — crisp on Retina / 4K
+  fullWidth: number;
   width: number;
   height: number;
   alt: string;
@@ -115,15 +116,29 @@ async function readExif(globKey: string): Promise<Exif> {
   }
 }
 
+/** Web-optimised sizes: longest edge in px (never upscaled; aspect ratio always preserved). */
+const LONG_EDGE = 2200;
+const SMALL_EDGE = 1280;
+// floor (not round) so the longest edge never exceeds the cap, even after the encoder rounds the other side
+const fitWidth = (m: ImageMetadata, edge: number) =>
+  Math.max(m.width, m.height) <= edge ? m.width : Math.floor((m.width * (edge - 0.5)) / Math.max(m.width, m.height));
+
 async function toPhoto(key: string, alt: string): Promise<BookPhoto> {
   const meta = albumFiles[key].default;
-  const [page, full, tiny, exif] = await Promise.all([
-    getImage({ src: meta, width: Math.min(meta.width, 1400), format: 'webp', quality: 80 }),
-    getImage({ src: meta, width: Math.min(meta.width, 2400), format: 'webp', quality: 82 }),
-    getImage({ src: meta, width: 48, format: 'webp', quality: 50 }),
+  const srcWidth = fitWidth(meta, SMALL_EDGE);
+  const fullWidth = fitWidth(meta, LONG_EDGE);
+  // A JPEG that already fits a size cap is served exactly as delivered: it is already compressed,
+  // so re-encoding could only lose detail. PNGs and oversized camera originals are resized (aspect
+  // ratio kept) to optimized JPEG (mozjpeg) q84 full / q80 cards & phones. JPEG, not WebP: it keeps
+  // the fine film grain in these edits (SSIM ≈ 0.995 vs ≈ 0.96 for WebP at the same quality).
+  const isJpeg = /\.jpe?g$/i.test(key);
+  const fits = (edge: number) => isJpeg && Math.max(meta.width, meta.height) <= edge;
+  const [small, full, exif] = await Promise.all([
+    fits(SMALL_EDGE) ? { src: meta.src } : getImage({ src: meta, width: srcWidth, format: 'jpeg', quality: 80 }),
+    fits(LONG_EDGE) ? { src: meta.src } : getImage({ src: meta, width: fullWidth, format: 'jpeg', quality: 84 }),
     readExif(key),
   ]);
-  return { src: page.src, full: full.src, tiny: tiny.src, width: meta.width, height: meta.height, alt, exif: exif.lines, taken: exif.taken, camera: exif.camera };
+  return { src: small.src, srcWidth, full: full.src, fullWidth, width: meta.width, height: meta.height, alt, exif: exif.lines, taken: exif.taken, camera: exif.camera };
 }
 
 let cache: Promise<BookAlbum[]> | null = null;

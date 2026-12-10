@@ -53,6 +53,26 @@ export default function AlbumShowcase({ albums }: { albums: Album[] }) {
   const cardRow = useRef<HTMLDivElement>(null);
   const root = useRef<HTMLElement>(null);
   const album = featured[active];
+  // Backdrops get an image source only when needed: the active one and its neighbours
+  // (preloaded once the showcase approaches the screen), so the page never downloads all
+  // three full-size photos up front.
+  const [loadBd, setLoadBd] = useState<Set<number>>(() => new Set([0]));
+  const [near, setNear] = useState(false);
+  useEffect(() => {
+    const el = root.current;
+    if (!el) return;
+    // neighbours are preloaded only once the showcase is actually on screen
+    const io = new IntersectionObserver(([e]) => e.isIntersecting && (setNear(true), io.disconnect()), { threshold: 0.2 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+  useEffect(() => {
+    if (!near || n < 2) return;
+    setLoadBd((prev) => {
+      const next = new Set(prev).add(active).add((active + 1) % n).add((active - 1 + n) % n);
+      return next.size === prev.size ? prev : next;
+    });
+  }, [near, active, n]);
 
   const go = useCallback(
     (d: 1 | -1) => {
@@ -142,19 +162,25 @@ export default function AlbumShowcase({ albums }: { albums: Album[] }) {
     >
       {/* full-bleed backdrops: cross-fade + Ken Burns settle */}
       <div className="sc-backdrops" aria-hidden="true">
-        {featured.map((a, i) => (
-          <img
-            key={a.slug}
-            src={(a.backdrop ?? a.cover).full}
-            srcSet={`${(a.backdrop ?? a.cover).src} 1400w, ${(a.backdrop ?? a.cover).full} 2400w`}
-            sizes="100vw"
-            alt=""
-            decoding="async"
-            className={`sc-bd ${i === active ? 'is-on' : ''}`}
-            draggable={false}
-            loading={i === 0 ? 'eager' : 'lazy'}
-          />
-        ))}
+        {featured.map((a, i) => {
+          const bd = a.backdrop ?? a.cover;
+          const on = loadBd.has(i) || i === active;
+          return (
+            <img
+              key={a.slug}
+              src={on ? bd.full : undefined}
+              srcSet={on ? `${bd.src} ${bd.srcWidth}w, ${bd.full} ${bd.fullWidth}w` : undefined}
+              sizes="100vw"
+              alt=""
+              decoding="async"
+              // first backdrop: the first photo a visitor sees on the page → high priority once requested
+              fetchPriority={i === 0 ? 'high' : 'low'}
+              loading="lazy"
+              className={`sc-bd ${i === active ? 'is-on' : ''}`}
+              draggable={false}
+            />
+          );
+        })}
         <span className="sc-vignette" />
         {/* ombré fades: the page dissolves into the photo at the top and back out at the bottom */}
         <span className="sc-fade sc-fade--top" />
@@ -244,7 +270,7 @@ export default function AlbumShowcase({ albums }: { albums: Album[] }) {
                 aria-current={isActive ? 'true' : undefined}
               >
                 {/* closed photo-book cover: spine edge + title + location/date badge over the front shot */}
-                <img src={(a.backdrop ?? a.cover).src} alt="" draggable={false} />
+                <img src={(a.backdrop ?? a.cover).src} alt="" draggable={false} loading="lazy" decoding="async" />
                 <span className="sc-spine" aria-hidden="true" />
                 <span className="sc-cover-info">
                   <span className="sc-cover-title">{a.title}</span>
@@ -315,7 +341,7 @@ export default function AlbumShowcase({ albums }: { albums: Album[] }) {
             origin={open.origin}
             flap={
               <>
-                <img src={(open.album.backdrop ?? open.album.cover).src} alt="" draggable={false} />
+                <img src={(open.album.backdrop ?? open.album.cover).src} alt="" draggable={false} decoding="async" />
                 <span className="ag-flap-spine" />
               </>
             }

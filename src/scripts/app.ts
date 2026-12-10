@@ -68,40 +68,91 @@ function stopLenis() {
 }
 
 /* ---------------- Parallax ---------------- */
-let parallaxEls: HTMLElement[] = [];
+/**
+ * Per frame: read every layout value first, then write transforms (no read-after-write layout
+ * thrash), skip hosts that are off-screen, and skip writes that would not change anything.
+ */
+type ParallaxLayer = { el: HTMLElement; host: HTMLElement; speed: number; last: number };
+let parallax: ParallaxLayer[] = [];
 let ticking = false;
 function updateParallax() {
-  ticking = false;
+  if (!parallax.length) return;
   const vh = innerHeight;
-  for (const el of parallaxEls) {
-    const speed = parseFloat(el.dataset.parallax || '0');
-    const host = (el.closest('[data-parallax-root]') as HTMLElement) || el.parentElement!;
-    const rect = host.getBoundingClientRect();
-    if (rect.bottom < -200 || rect.top > vh + 200) continue;
-    // progress: 0 when the host's center is at viewport center
-    const offset = rect.top + rect.height / 2 - vh / 2;
-    el.style.transform = `translate3d(0, ${(-offset * speed).toFixed(2)}px, 0)`;
+  const rects = new Map<HTMLElement, DOMRect>();
+  for (const p of parallax) if (!rects.has(p.host)) rects.set(p.host, p.host.getBoundingClientRect()); // reads
+  for (const p of parallax) {
+    const r = rects.get(p.host)!;
+    if (r.bottom < -200 || r.top > vh + 200) continue;
+    // progress: 0 when the host's center is at viewport center; half-pixel steps
+    const y = Math.round(-(r.top + r.height / 2 - vh / 2) * p.speed * 2) / 2;
+    if (y === p.last) continue;
+    p.last = y;
+    p.el.style.transform = `translate3d(0, ${y}px, 0)`; // writes
   }
 }
+/**
+ * The site-wide floating particles (Ambient) pause while the page is actively scrolling and
+ * resume ~0.2 s after it settles: behind moving content the pause is invisible, and it frees the
+ * main thread exactly when scrolling needs it. Only the particle layer's own attribute changes.
+ */
+let scrollIdle = 0;
+let ambientEl: HTMLElement | null = null;
+function markScrolling() {
+  if (!ambientEl?.isConnected) ambientEl = document.querySelector<HTMLElement>('.ambient');
+  const amb = ambientEl;
+  if (!amb) return;
+  if (!amb.hasAttribute('data-scrolling')) amb.setAttribute('data-scrolling', '');
+  clearTimeout(scrollIdle);
+  scrollIdle = window.setTimeout(() => amb.removeAttribute('data-scrolling'), 200);
+}
 function onScroll() {
+  markScrolling();
   if (!ticking) {
     ticking = true;
     requestAnimationFrame(() => {
-      updateParallax();
-      revealVisible();
+      ticking = false;
+      revealVisible(); // reads (before any writes this frame)
+      updateParallax(); // reads, then writes
     });
   }
+}
+
+/* ---------------- Pause off-screen decoration ---------------- */
+/**
+ * Decorative CSS animations (grass tufts, fireflies, orbs, slow-spinning clovers…) keep the
+ * browser recalculating styles every frame even when their section is far off-screen. Mark
+ * off-screen sections with [data-offscreen]; global.css pauses every animation inside them.
+ * They resume, exactly where they were, just before the section scrolls back into view.
+ */
+let animIO: IntersectionObserver | null = null;
+function startAnimPause() {
+  animIO?.disconnect();
+  animIO = new IntersectionObserver(
+    (entries) => {
+      for (const e of entries) (e.target as HTMLElement).toggleAttribute('data-offscreen', !e.isIntersecting);
+    },
+    { rootMargin: '200px 0px' },
+  );
+  document.querySelectorAll('main > section, main > div > section, body footer.site-footer').forEach((el) => animIO!.observe(el));
 }
 
 /* ---------------- Reveal ---------------- */
 let io: IntersectionObserver | null = null;
 /** Fallback for deep links (#albums) / programmatic jumps: reveal anything already on screen. */
+let allRevealed = false;
 function revealVisible() {
+  if (allRevealed) return;
   const vh = innerHeight;
-  document.querySelectorAll<HTMLElement>('[data-reveal]:not(.is-in)').forEach((el) => {
-    const r = el.getBoundingClientRect();
-    if (r.top < vh * 0.95 && r.bottom > 0) el.classList.add('is-in');
+  const pending = Array.from(document.querySelectorAll<HTMLElement>('[data-reveal]:not(.is-in)'));
+  if (!pending.length) {
+    allRevealed = true;
+    return;
+  }
+  const show = pending.filter((el) => {
+    const r = el.getBoundingClientRect(); // all reads first …
+    return r.top < vh * 0.95 && r.bottom > 0;
   });
+  show.forEach((el) => el.classList.add('is-in')); // … then writes
 }
 function startReveal() {
   io?.disconnect();
@@ -152,9 +203,18 @@ document.addEventListener(
 /* ---------------- Lifecycle ---------------- */
 document.addEventListener('astro:page-load', () => {
   startLenis();
+  allRevealed = false;
   startReveal();
+  startAnimPause();
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  parallaxEls = reduce ? [] : Array.from(document.querySelectorAll<HTMLElement>('[data-parallax]'));
+  parallax = reduce
+    ? []
+    : Array.from(document.querySelectorAll<HTMLElement>('[data-parallax]')).map((el) => ({
+        el,
+        host: (el.closest('[data-parallax-root]') as HTMLElement) || el.parentElement!,
+        speed: parseFloat(el.dataset.parallax || '0'),
+        last: NaN,
+      }));
   updateParallax();
   revealVisible();
   // Arrived with a #section (e.g. /#about from the albums page): land exactly on it,
@@ -173,6 +233,7 @@ document.addEventListener('astro:page-load', () => {
 document.addEventListener('astro:before-swap', () => {
   stopLenis();
   io?.disconnect();
+  animIO?.disconnect();
 });
 addEventListener('scroll', onScroll, { passive: true });
 addEventListener('resize', onScroll, { passive: true });
