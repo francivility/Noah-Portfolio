@@ -16,6 +16,9 @@ import { experience, languages, organizations, photographer, schooling, site, sk
 const portrait = getPortrait();
 const albums = await getAlbums();
 const cameras = [...new Set(albums.flatMap((a) => a.cameras))];
+const pc = photographer.roles[0];
+const gk = photographer.roles[1];
+const intro = `${pc.role} for the ${pc.org} (${pc.date}) and ${gk.role} of the ${gk.org} (${gk.date}). Currently studying ${schooling[0].degree.replace('Bachelor of Science in ', '')} at ${schooling[0].school}.`;
 const pin = 'M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21Zm0-9a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z';
 ---
 
@@ -50,33 +53,50 @@ const pin = 'M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21Zm0-9a2.5 2.
     <div class="about-main">
       <p class="eyebrow glass w-fit" data-reveal><CloverMark size={14} variant="outline" class="text-mint" />About</p>
 
-      <!-- 01 Photography profile & focus -->
-      <section class="about-block" aria-labelledby="h-profile" data-reveal>
-        <header class="block-head">
-          <span class="block-num">01</span>
-          <h3 id="h-profile">Photography Profile &amp; Focus</h3>
-        </header>
-        <p class="profile-title">
+      <!-- Default view: basic information only -->
+      <div class="intro-block" data-reveal>
+        <h3 class="profile-title">
           Photographer <span class="hl-warm">based in {site.location}</span>
-        </p>
-        <ul class="profile-roles">
-          {
-            photographer.roles.map((r) => (
-              <li class="profile-role">
-                <CloverMark size={18} variant="outline" strokeWidth={1.4} class="role-ico shrink-0" />
-                <div>
-                  <p class="font-semibold">{r.role}</p>
-                  <p class="text-sm text-ink-soft">{r.org}</p>
-                  <p class="role-date">{r.date}</p>
-                </div>
-              </li>
-            ))
-          }
+        </h3>
+        <p class="intro-text">{intro}</p>
+        <ul class="intro-facts">
+          <li>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d={pin} /></svg>
+            {site.location}
+          </li>
+          {cameras.length > 0 && (
+            <li>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4Zm8 9a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z" /></svg>
+              {cameras.join(', ')}
+            </li>
+          )}
         </ul>
-        {
-          albums.length > 0 && (
-            <div class="profile-albums">
-              <p class="mini-label">Albums</p>
+        <button type="button" class="know-more" data-know-more aria-expanded="false" aria-controls="profile-more" data-press>
+          <span data-label>Know More</span>
+          <span class="know-more-ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" /></svg>
+          </span>
+        </button>
+      </div>
+
+      <!-- Full profile: revealed only via "Know More" -->
+      <div id="profile-more" class="profile-more" data-open="false" inert>
+        <div class="profile-more-inner">
+          <section class="about-block" aria-labelledby="h-roles">
+            <header class="block-head"><span class="block-num">01</span><h4 id="h-roles">Photography &amp; Documentation</h4></header>
+            <ul class="profile-roles">
+              {photographer.roles.map((r) => (
+                <li class="profile-role">
+                  <CloverMark size={18} variant="outline" strokeWidth={1.4} class="role-ico shrink-0" />
+                  <div>
+                    <p class="font-semibold">{r.role}</p>
+                    <p class="text-sm text-ink-soft">{r.org}</p>
+                    <p class="role-date">{r.date}</p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+            {albums.length > 0 && (
               <ul class="flex flex-wrap gap-2">
                 {albums.map((a) => (
                   <li>
@@ -87,124 +107,101 @@ const pin = 'M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21Zm0-9a2.5 2.
                   </li>
                 ))}
               </ul>
-              {cameras.length > 0 && <p class="mt-3 text-xs text-ink-mute">Shot on {cameras.join(', ')}</p>}
-            </div>
-          )
-        }
-      </section>
+            )}
+          </section>
 
-      <!-- 02 Education -->
-      <section class="about-block" aria-labelledby="h-edu" data-reveal>
-        <header class="block-head">
-          <span class="block-num">02</span>
-          <h3 id="h-edu">Education</h3>
-        </header>
-        <div class="edu-list">
-          {
-            schooling.map((e) => (
-              <article class="res-card edu-item">
-                <div class="flex flex-wrap items-start justify-between gap-3">
-                  <div class="min-w-0">
-                    <h4 class="text-lg font-semibold tracking-tight sm:text-xl">{e.degree}</h4>
-                    <p class="text-ink-soft">{e.school}</p>
+          <section class="about-block" aria-labelledby="h-edu">
+            <header class="block-head"><span class="block-num">02</span><h4 id="h-edu">Education</h4></header>
+            <div class="edu-list">
+              {schooling.map((e) => (
+                <article class="res-card edu-item">
+                  <div class="flex flex-wrap items-start justify-between gap-3">
+                    <div class="min-w-0">
+                      <h5 class="text-lg font-semibold tracking-tight sm:text-xl">{e.degree}</h5>
+                      <p class="text-ink-soft">{e.school}</p>
+                    </div>
+                    <p class="date-pill">{e.date}</p>
                   </div>
-                  <p class="date-pill">{e.date}</p>
-                </div>
-                <p class="place">
-                  <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <path d={pin} />
-                  </svg>
-                  {e.place}
-                </p>
-                {e.highlights.length > 0 && (
-                  <ul class="edu-highlights">
-                    {e.highlights.map((h) => (
-                      <li>{h}</li>
-                    ))}
-                  </ul>
-                )}
-              </article>
-            ))
-          }
-        </div>
-      </section>
-
-      <!-- 03 Organizations & affiliations -->
-      <section class="about-block" aria-labelledby="h-org" data-reveal>
-        <header class="block-head">
-          <span class="block-num">03</span>
-          <h3 id="h-org">Organizations &amp; Affiliations</h3>
-        </header>
-        <ul class="org-list">
-          {
-            organizations.map((o) => (
-              <li class="res-card org-item">
-                <div class="min-w-0">
-                  <p class="font-semibold">{o.name}</p>
-                  <p class="text-sm text-ink-soft">{o.role}</p>
-                </div>
-                <p class="date-pill">{o.date}</p>
-              </li>
-            ))
-          }
-        </ul>
-      </section>
-
-      <!-- Remaining resume details, tucked away cleanly -->
-      <details class="more res-card" data-reveal>
-        <summary>
-          <span>More from the resume</span>
-          <span class="more-hint">Summary · Research experience · Skills · Languages</span>
-        </summary>
-        <div class="more-body">
-          <div>
-            <p class="mini-label">Professional Summary</p>
-            <p class="leading-relaxed">{summary}</p>
-          </div>
-          <div>
-            <p class="mini-label">Experience</p>
-            <ul class="space-y-5">
-              {
-                experience.map((x) => (
-                  <li>
-                    <p class="font-semibold">
-                      {x.role} — {x.org}
-                    </p>
-                    <p class="text-sm text-ink-soft">
-                      {x.employer} · {x.place} · {x.date}
-                    </p>
-                    <ul class="mt-2 space-y-1.5 text-[0.95rem] text-ink-soft">
-                      {x.points.map((p) => (
-                        <li class="bullet">{p}</li>
+                  <p class="place">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d={pin} /></svg>
+                    {e.place}
+                  </p>
+                  {e.highlights.length > 0 && (
+                    <ul class="edu-highlights">
+                      {e.highlights.map((h) => (
+                        <li>{h}</li>
                       ))}
                     </ul>
-                  </li>
-                ))
-              }
-            </ul>
-          </div>
-          <div class="grid gap-6 sm:grid-cols-2">
-            <div>
-              <p class="mini-label">Skills</p>
-              <ul class="flex flex-wrap gap-2">
-                {skills.map((s) => <li class="skill-chip">{s}</li>)}
-              </ul>
+                  )}
+                </article>
+              ))}
             </div>
-            <div>
-              <p class="mini-label">Languages</p>
-              <ul class="space-y-1">
-                {
-                  languages.map((l) => (
+          </section>
+
+          <section class="about-block" aria-labelledby="h-org">
+            <header class="block-head"><span class="block-num">03</span><h4 id="h-org">Organizations &amp; Affiliations</h4></header>
+            <ul class="org-list">
+              {organizations.map((o) => (
+                <li class="res-card org-item">
+                  <div class="min-w-0">
+                    <p class="font-semibold">{o.name}</p>
+                    <p class="text-sm text-ink-soft">{o.role}</p>
+                  </div>
+                  <p class="date-pill">{o.date}</p>
+                </li>
+              ))}
+            </ul>
+          </section>
+
+          <section class="about-block" aria-labelledby="h-exp">
+            <header class="block-head"><span class="block-num">04</span><h4 id="h-exp">Research &amp; Experience</h4></header>
+            <div class="res-card exp-card">
+              <p class="mini-label">Professional Summary</p>
+              <p class="leading-relaxed">{summary}</p>
+            </div>
+            <ul class="grid gap-3">
+              {experience.map((x) => (
+                <li class="res-card exp-card">
+                  <div class="flex flex-wrap items-start justify-between gap-3">
+                    <div class="min-w-0">
+                      <p class="font-semibold">{x.role} — {x.org}</p>
+                      <p class="text-sm text-ink-soft">{x.employer} · {x.place}</p>
+                    </div>
+                    <p class="date-pill">{x.date}</p>
+                  </div>
+                  <ul class="mt-3 space-y-1.5 text-[0.95rem] text-ink-soft">
+                    {x.points.map((p) => (
+                      <li class="bullet">{p}</li>
+                    ))}
+                  </ul>
+                </li>
+              ))}
+            </ul>
+          </section>
+
+          <section class="about-block" aria-labelledby="h-skills">
+            <header class="block-head"><span class="block-num">05</span><h4 id="h-skills">Skills &amp; Languages</h4></header>
+            <div class="grid gap-4 sm:grid-cols-2">
+              <div class="res-card exp-card">
+                <p class="mini-label">Skills</p>
+                <ul class="flex flex-wrap gap-2">
+                  {skills.map((sk) => <li class="skill-chip">{sk}</li>)}
+                </ul>
+              </div>
+              <div class="res-card exp-card">
+                <p class="mini-label">Languages</p>
+                <ul class="space-y-1">
+                  {languages.map((l) => (
                     <li>
                       <span class="font-semibold">{l.name}</span> <span class="text-ink-soft">— {l.level}</span>
                     </li>
-                  ))
-                }
-              </ul>
+                  ))}
+                </ul>
+              </div>
             </div>
-          </div>
+          </section>
         </div>
-      </details>
+      </div>
     </div>
   </div>
 </section>
@@ -430,46 +427,111 @@ const pin = 'M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21Zm0-9a2.5 2.
     padding: 1.1rem 1.3rem;
   }
 
-  /* more from the resume */
-  .more {
-    padding: 0;
-    overflow: hidden;
+  /* default view */
+  .intro-block {
+    display: grid;
+    gap: 1.3rem;
   }
-  .more summary {
+  .intro-text {
+    max-width: 40rem;
+    font-size: 1.08rem;
+    line-height: 1.75;
+    color: var(--ink-soft);
+  }
+  .intro-facts {
     display: flex;
     flex-wrap: wrap;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 0.3rem 1rem;
-    padding: 1.1rem 1.4rem;
-    cursor: pointer;
-    font-weight: 600;
-    list-style: none;
+    gap: 0.6rem;
   }
-  .more summary::-webkit-details-marker {
-    display: none;
+  .intro-facts li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    border-radius: 999px;
+    padding: 0.45rem 0.95rem;
+    font-size: 0.85rem;
+    border: 1px solid var(--line);
+    color: var(--ink-soft);
   }
-  .more summary::after {
-    content: '+';
-    font-size: 1.3rem;
-    line-height: 1;
-    color: var(--mint);
-    transition: transform 0.3s ease;
+  .intro-facts svg {
+    width: 1rem;
+    height: 1rem;
+    fill: none;
+    stroke: var(--mint);
+    stroke-width: 1.7;
+    stroke-linejoin: round;
   }
-  .more[open] summary::after {
-    transform: rotate(45deg);
+  .know-more {
+    justify-self: start;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.9rem;
+    margin-top: 0.4rem;
+    padding: 0.45rem 0.45rem 0.45rem 1.4rem;
+    border-radius: 999px;
+    background: var(--btn-bg);
+    color: var(--btn-ink);
+    font-weight: 700;
+    font-size: 0.95rem;
   }
-  .more-hint {
-    flex: 1;
-    font-size: 0.8rem;
-    font-weight: 400;
-    color: var(--ink-mute);
+  .know-more:hover {
+    box-shadow: 0 0 0 1.5px var(--sun); /* yellow hover ring */
   }
-  .more-body {
+  .know-more-ico {
     display: grid;
-    gap: 1.8rem;
-    padding: 1.4rem 1.4rem 1.6rem;
-    border-top: 1px solid var(--line);
+    place-items: center;
+    width: 2.4rem;
+    height: 2.4rem;
+    border-radius: 999px;
+    background: color-mix(in oklab, var(--btn-ink) 12%, transparent);
+  }
+  .know-more-ico svg {
+    width: 1.1rem;
+    height: 1.1rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .know-more[aria-expanded='true'] .know-more-ico svg {
+    transform: rotate(180deg);
+  }
+
+  /* full profile — smooth height reveal */
+  .profile-more {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    margin-top: -2rem;
+    transition:
+      grid-template-rows 0.8s cubic-bezier(0.2, 0.8, 0.2, 1),
+      opacity 0.6s ease,
+      margin-top 0.8s ease;
+  }
+  .profile-more[data-open='true'] {
+    grid-template-rows: 1fr;
+    opacity: 1;
+    margin-top: 0;
+  }
+  .profile-more-inner {
+    min-height: 0;
+    overflow: hidden;
+    display: grid;
+    gap: 3rem;
+  }
+  .profile-more[data-open='true'] .profile-more-inner {
+    padding-top: 0.5rem;
+  }
+  .block-head h4 {
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+  }
+  .exp-card {
+    padding: 1.2rem 1.4rem;
   }
   .skill-chip {
     border-radius: 999px;
@@ -478,3 +540,27 @@ const pin = 'M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21Zm0-9a2.5 2.
     border: 1px solid var(--line);
   }
 </style>
+
+<script>
+  // "Know More": smoothly reveals the full profile; hidden content is inert until opened.
+  function setup() {
+    const btn = document.querySelector<HTMLButtonElement>('[data-know-more]');
+    const panel = document.getElementById('profile-more');
+    if (!btn || !panel || btn.dataset.bound) return;
+    btn.dataset.bound = '1';
+    const label = btn.querySelector<HTMLElement>('[data-label]')!;
+    btn.addEventListener('click', () => {
+      const open = panel.dataset.open !== 'true';
+      panel.dataset.open = String(open);
+      panel.toggleAttribute('inert', !open);
+      btn.setAttribute('aria-expanded', String(open));
+      label.textContent = open ? 'Show Less' : 'Know More';
+      if (!open) {
+        const top = btn.getBoundingClientRect().top + scrollY - 160;
+        const lenis = (window as unknown as { __lenis?: { scrollTo(y: number, o?: object): void } }).__lenis;
+        if (btn.getBoundingClientRect().top < 0) lenis ? lenis.scrollTo(top, { duration: 0.9 }) : scrollTo({ top, behavior: 'smooth' });
+      }
+    });
+  }
+  document.addEventListener('astro:page-load', setup);
+</script>

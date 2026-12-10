@@ -59,7 +59,7 @@ const quotes = [
   <div class="mx-auto max-w-6xl px-4 text-center" data-reveal>
     <p class="eyebrow glass"><CloverMark size={14} variant="outline" class="text-mint" />Words on Photography</p>
     <h2 id="quotes-title" class="section-title mt-6">Through <span class="hl-warm">their</span> lens</h2>
-    <p class="mt-4 text-sm text-ink-mute">Swipe, drag or use the arrows</p>
+    <p class="mt-4 text-sm text-ink-mute">Drifting slowly — hover or touch to pause · drag or use the arrows</p>
   </div>
 
   <div class="relative mt-14" data-reveal>
@@ -72,8 +72,17 @@ const quotes = [
       aria-label="Quotes by renowned photographers"
     >
       {
-        quotes.map((q, i) => (
-          <figure class="qc-card" data-qc-card style={`--accent:${q.accent}`} aria-roledescription="slide" aria-label={`${i + 1} of ${quotes.length}`}>
+        [...quotes, ...quotes].map((q, i) => (
+          <figure
+            class="qc-card"
+            data-qc-card
+            data-index={i % quotes.length}
+            data-clone={i >= quotes.length ? '' : undefined}
+            aria-hidden={i >= quotes.length ? 'true' : undefined}
+            style={`--accent:${q.accent}`}
+            aria-roledescription="slide"
+            aria-label={`${(i % quotes.length) + 1} of ${quotes.length}`}
+          >
             <span class="qc-mark" aria-hidden="true">“</span>
             <blockquote>
               <p class="qc-text">{q.text}</p>
@@ -115,8 +124,7 @@ const quotes = [
     gap: var(--gap);
     overflow-x: auto;
     overscroll-behavior-x: contain;
-    scroll-snap-type: x mandatory;
-    scroll-padding-inline: calc((100% - var(--card)) / 2);
+    scroll-snap-type: none; /* continuous drift — no snapping */
     padding: 1.5rem calc((100% - var(--card)) / 2) 2rem;
     scrollbar-width: none;
     cursor: grab;
@@ -130,7 +138,6 @@ const quotes = [
   }
   .qc-track.is-dragging {
     cursor: grabbing;
-    scroll-snap-type: none;
     user-select: none;
   }
   .qc-card {
@@ -147,11 +154,11 @@ const quotes = [
     box-shadow:
       inset 0 1px 0 rgb(255 255 255 / 0.06),
       0 24px 50px -28px rgb(0 0 0 / 0.55);
-    opacity: 0.5;
-    transform: scale(0.94);
+    opacity: 0.62;
+    transform: scale(0.95);
     transition:
-      opacity 0.5s ease,
-      transform 0.6s cubic-bezier(0.34, 1.3, 0.64, 1),
+      opacity 1.4s ease,
+      transform 1.6s cubic-bezier(0.25, 0.8, 0.25, 1),
       border-color 0.5s ease;
   }
   .qc-card.is-active {
@@ -230,90 +237,129 @@ const quotes = [
 </style>
 
 <script>
+  /**
+   * Continuous slow-motion drift (seamless loop over a duplicated set).
+   * Pauses on hover / touch / focus / drag, while off-screen or in a background tab,
+   * and resumes gently. Arrows, dots, keys and drag still work. Reduced motion: no drift.
+   */
   function setup() {
     const track = document.querySelector<HTMLElement>('[data-qc-track]');
     if (!track || track.dataset.bound) return;
     track.dataset.bound = '1';
     const cards = Array.from(track.querySelectorAll<HTMLElement>('[data-qc-card]'));
+    const n = cards.length / 2;
     const dots = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-qc-dot]'));
     const prev = document.querySelector<HTMLButtonElement>('[data-qc-prev]')!;
     const next = document.querySelector<HTMLButtonElement>('[data-qc-next]')!;
-    let active = 0;
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const SPEED = 18; // px per second — slow, readable drift
 
     const centerOf = (el: HTMLElement) => el.offsetLeft + el.offsetWidth / 2;
-    const goTo = (i: number, smooth = true) => {
-      const idx = Math.max(0, Math.min(cards.length - 1, i));
-      const left = centerOf(cards[idx]) - track.clientWidth / 2;
-      track.scrollTo({ left, behavior: smooth ? 'smooth' : 'auto' });
+    const setWidth = () => cards[n].offsetLeft - cards[0].offsetLeft; // width of one full set
+    let pos = 0; // float scroll position (scrollLeft alone rounds to whole pixels)
+    let active = 0;
+    let hover = false, touching = false, focused = false, dragging = false, visible = true;
+    let resumeAt = 0;
+    let animating = false; // a button/dot jump is in progress
+
+    const wrap = () => {
+      const w = setWidth();
+      if (w <= 0) return;
+      if (pos >= w) pos -= w;
+      if (pos < 0) pos += w;
+      track.scrollLeft = pos;
     };
     const sync = () => {
       const mid = track.scrollLeft + track.clientWidth / 2;
-      let best = 0;
-      let bestD = Infinity;
-      cards.forEach((c, i) => {
-        const d = Math.abs(centerOf(c) - mid);
-        if (d < bestD) (bestD = d), (best = i);
-      });
+      let best = 0, bestD = Infinity;
+      cards.forEach((c, i) => { const d = Math.abs(centerOf(c) - mid); if (d < bestD) (bestD = d), (best = i); });
       active = best;
+      const idx = best % n;
       cards.forEach((c, i) => c.classList.toggle('is-active', i === best));
-      dots.forEach((d, i) => d.setAttribute('aria-selected', String(i === best)));
-      prev.disabled = best === 0;
-      next.disabled = best === cards.length - 1;
+      dots.forEach((d, i) => d.setAttribute('aria-selected', String(i === idx)));
     };
-    let raf = 0;
-    track.addEventListener('scroll', () => (raf ||= requestAnimationFrame(() => ((raf = 0), sync()))), { passive: true });
 
-    prev.addEventListener('click', () => goTo(active - 1));
-    next.addEventListener('click', () => goTo(active + 1));
-    dots.forEach((d, i) => d.addEventListener('click', () => goTo(i)));
+    // smooth jump to a card (used by arrows / dots / keys), then the drift carries on from there
+    const glideTo = (i: number) => {
+      const target = centerOf(cards[Math.max(0, Math.min(cards.length - 1, i))]) - track.clientWidth / 2;
+      const from = pos;
+      const t0 = performance.now();
+      animating = true;
+      resumeAt = performance.now() + 3200;
+      const step = (now: number) => {
+        const k = Math.min(1, (now - t0) / 900);
+        const e = 1 - Math.pow(1 - k, 3);
+        pos = from + (target - from) * e;
+        track.scrollLeft = pos;
+        if (k < 1) requestAnimationFrame(step);
+        else (animating = false), wrap();
+      };
+      requestAnimationFrame(step);
+    };
+    const go = (d: number) => {
+      let i = active + d;
+      if (i >= cards.length) i -= n;
+      if (i < 0) i += n;
+      glideTo(i);
+    };
+    prev.addEventListener('click', () => go(-1));
+    next.addEventListener('click', () => go(1));
+    dots.forEach((d, i) => d.addEventListener('click', () => glideTo(active >= n ? i + n : i)));
     track.addEventListener('keydown', (e) => {
-      if (e.key === 'ArrowRight') (e.preventDefault(), goTo(active + 1));
-      if (e.key === 'ArrowLeft') (e.preventDefault(), goTo(active - 1));
+      if (e.key === 'ArrowRight') (e.preventDefault(), go(1));
+      if (e.key === 'ArrowLeft') (e.preventDefault(), go(-1));
     });
-    cards.forEach((c, i) => c.addEventListener('click', () => !dragMoved && i !== active && goTo(i)));
 
-    // Mouse drag (touch uses native swipe + scroll-snap)
-    let startX = 0;
-    let startLeft = 0;
-    let dragging = false;
-    let dragMoved = false;
-    let startIndex = 0;
+    // pause triggers
+    track.addEventListener('pointerenter', (e) => e.pointerType === 'mouse' && (hover = true));
+    track.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') { hover = false; resumeAt = performance.now() + 700; } });
+    track.addEventListener('touchstart', () => (touching = true), { passive: true });
+    track.addEventListener('touchend', () => { touching = false; pos = track.scrollLeft; resumeAt = performance.now() + 3000; }, { passive: true });
+    const section = track.closest('section')!;
+    section.addEventListener('focusin', (e) => (focused = (e.target as Element).matches(':focus-visible'))); // keyboard focus only
+    section.addEventListener('focusout', () => { focused = false; resumeAt = performance.now() + 1500; });
+    // native scrolling (touch swipe / trackpad) moves the drift position too
+    track.addEventListener('scroll', () => { if (!animating && !dragging && Math.abs(track.scrollLeft - pos) > 2) { pos = track.scrollLeft; resumeAt = performance.now() + 2500; } sync(); }, { passive: true });
+    new IntersectionObserver(([e]) => (visible = e.isIntersecting)).observe(track);
+
+    // mouse drag
+    let startX = 0, startPos = 0;
     track.addEventListener('pointerdown', (e) => {
       if (e.pointerType !== 'mouse' || e.button !== 0) return;
-      dragging = true;
-      dragMoved = false;
-      startIndex = active;
-      startX = e.clientX;
-      startLeft = track.scrollLeft;
+      dragging = true; startX = e.clientX; startPos = pos;
       track.setPointerCapture(e.pointerId);
+      track.classList.add('is-dragging');
     });
-    track.addEventListener('pointermove', (e) => {
-      if (!dragging) return;
-      const dx = e.clientX - startX;
-      if (Math.abs(dx) > 4 && !dragMoved) {
-        dragMoved = true;
-        track.classList.add('is-dragging');
-      }
-      if (dragMoved) track.scrollLeft = startLeft - dx;
-    });
+    track.addEventListener('pointermove', (e) => { if (dragging) { pos = startPos - (e.clientX - startX); wrap(); } });
     const endDrag = (e: PointerEvent) => {
       if (!dragging) return;
       dragging = false;
       if (track.hasPointerCapture(e.pointerId)) track.releasePointerCapture(e.pointerId);
-      if (!dragMoved) return;
-      const dx = e.clientX - startX;
       track.classList.remove('is-dragging');
-      sync(); // nearest card after the drag
-      let target = active;
-      // a short flick still moves one card in the flick direction
-      if (Math.abs(dx) > 50 && target === startIndex) target = startIndex + (dx < 0 ? 1 : -1);
-      goTo(target);
-      setTimeout(() => (dragMoved = false), 50);
+      resumeAt = performance.now() + 1500;
     };
     track.addEventListener('pointerup', endDrag);
     track.addEventListener('pointercancel', endDrag);
 
-    sync();
+    // the drift loop
+    let last = performance.now();
+    let speedNow = 0; // eased speed → gentle start/stop instead of abrupt halts
+    const loop = (now: number) => {
+      const dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
+      const paused = reduced || hover || touching || focused || dragging || animating || !visible || document.hidden || now < resumeAt;
+      speedNow += ((paused ? 0 : SPEED) - speedNow) * Math.min(1, dt * 2.5);
+      if (speedNow > 0.05 && !animating && !dragging) {
+        pos += speedNow * dt;
+        wrap();
+      }
+      requestAnimationFrame(loop);
+    };
+    requestAnimationFrame(() => {
+      pos = track.scrollLeft;
+      sync();
+      requestAnimationFrame(loop);
+    });
   }
   document.addEventListener('astro:page-load', setup);
 </script>

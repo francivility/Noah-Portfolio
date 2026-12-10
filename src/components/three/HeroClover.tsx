@@ -134,8 +134,9 @@ function smallCloverGeometry() {
 }
 
 const FIELD_COLORS: Record<ThemeName, string[]> = {
-  dark: ['#9cc7b1', '#b7d2c3', '#7fa894', '#d6e6dc', '#3f7a5e'], // eucalyptus, sage, muted sage, pale sage, pine
-  light: ['#3f7a5e', '#5e8f77', '#2f6b4f', '#8fb3a1', '#4e7f68'],
+  // deep pine · cool pine · muted eucalyptus · soft sage · cool mint · pale mist
+  dark: ['#2f5e48', '#3f7a5e', '#7fa894', '#b7d2c3', '#9cc7b1', '#d6e6dc'],
+  light: ['#24553f', '#3f7a5e', '#5e8f77', '#8fb3a1', '#6b9481', '#2f6b4f'],
 };
 
 type Seed = { x: number; y: number; z: number; s: number; ph: number; rx: number; ry: number; rz: number; speed: number; vx: number; vy: number };
@@ -198,7 +199,9 @@ function CloverField({ count, theme, input, reduced }: { count: number; theme: T
     const glow = theme === 'dark' ? ['#b9d8c8', '#c7ddd0', '#e2eee7', '#9cc7b1', '#8fb3a1'] : ['#4f8a6c', '#6f9a85', '#8fb3a1', '#5e8f77', '#3f7a5e'];
     const c = new THREE.Color();
     seeds.forEach((_, i) => {
-      m.setColorAt(i, c.set(palette[i % palette.length]));
+      // stable per-clover variation in lightness/saturation so the field looks layered, not flat
+      const jitter = ((i * 0.618034) % 1) - 0.5;
+      m.setColorAt(i, c.set(palette[i % palette.length]).offsetHSL(0, jitter * 0.06, jitter * 0.1));
       halo.current?.setColorAt(i, c.set(glow[i % glow.length]));
     });
     if (m.instanceColor) m.instanceColor.needsUpdate = true;

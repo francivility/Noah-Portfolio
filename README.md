@@ -104,7 +104,7 @@ Without credentials, the API answers with a clear message asking visitors to ema
 | Resume content (verbatim) | `src/data/site.ts` |
 | Hero: NOAH HAGAD on depth planes (trees behind and in front) + glass clovers | `src/components/Hero.astro`, `src/components/three/HeroClover.tsx`, `CloverSculpture.tsx` |
 | 3D photo books (shelf, empty slots, open/close, full-spread pages, swipe) | `src/components/albums/PhotoBook.tsx`, `src/styles/books.css` |
-| Stats strip (real counts from albums + resume) | `src/components/StatsBar.astro` |
+| Photography stats (albums + photographs, computed from the album files) | `src/components/StatsBar.astro` |
 | Top 3 albums: cinematic split-showcase with landscape book-cover cards | `src/components/albums/AlbumShowcase.tsx`, `src/styles/showcase.css` |
 | All albums shelf (`/albums`) | `src/components/Albums.astro`, `src/pages/albums.astro` |
 | Contact section / form / API | `src/components/Contact.astro`, `ContactForm.astro`, `src/pages/api/contact.ts`, `src/lib/validate.ts` |
@@ -112,10 +112,10 @@ Without credentials, the API answers with a clear message asking visitors to ema
 | Shrinking navbar (collapses on scroll, opens on hover/tap/focus) | `src/components/Nav.astro` |
 | Site-wide glowing particles + drifting multi-tone leaves | `src/components/Ambient.astro` |
 | Minimal swaying corner grass tufts | `src/components/CornerTufts.astro` |
-| Photographer quotes carousel (after Featured Albums) | `src/components/QuotesCarousel.astro` |
+| Photographer quotes, continuous slow drift that pauses on hover/touch (after Featured Albums) | `src/components/QuotesCarousel.astro` |
 | Noah's 3D animated closing quote | `src/components/ClosingQuote.astro` (used in the footer) |
 | Mist-slate filigree + clover corner frames | `src/components/OrnateFrame.astro` (pages), `Ornate` in `PhotoBook.tsx` (books) |
-| Portrait + resume layout | `src/components/About.astro` |
+| About: portrait + basic info, full profile behind "Know More" | `src/components/About.astro` |
 | Photo discovery + EXIF | `src/lib/media.ts` |
 | Album schema | `src/content.config.ts` |
 | Theme tokens, glass, spring button feedback | `src/styles/global.css` |
