@@ -3,15 +3,21 @@ import { defineConfig } from 'astro/config';
 import react from '@astrojs/react';
 import tailwindcss from '@tailwindcss/vite';
 import node from '@astrojs/node';
+import vercel from '@astrojs/vercel';
+
+// On Vercel (which sets VERCEL=1) build for Vercel; everywhere else build the standalone Node server.
+const onVercel = !!process.env.VERCEL;
 
 // https://astro.build/config
 export default defineConfig({
-  // TODO: change to the real domain when deployed
-  site: 'https://noahhagad.com',
+  // Canonical URL: the Vercel production domain when deployed there, otherwise the placeholder.
+  // TODO: set SITE_URL (or this value) to the real custom domain once one is connected.
+  site: process.env.SITE_URL || (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : 'https://noahhagad.com'),
 
-  // Pages are pre-rendered (static HTML). Only /api/contact runs on the Node.js server.
+  // Pages are pre-rendered (static HTML). Only /api/contact runs on the server
+  // (a Vercel serverless function on Vercel, the Node.js server elsewhere).
   output: 'static',
-  adapter: node({ mode: 'standalone' }),
+  adapter: onVercel ? vercel() : node({ mode: 'standalone' }),
 
   integrations: [react()],
   prefetch: { prefetchAll: false, defaultStrategy: 'hover' },
