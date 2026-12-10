@@ -1,0 +1,291 @@
+---
+/**
+ * Floating pill navbar.
+ *  - At the top of a page: full width (brand, links, theme toggle).
+ *  - After scrolling: springs down into a compact badge (5-leaf clover + menu indicator).
+ *  - Hover (mouse) / tap (touch) / keyboard focus on the badge: springs back open to full width.
+ *    Tap outside, press Esc, pick a link, or keep scrolling → collapses again.
+ */
+import CloverMark from './CloverMark.astro';
+import { nav, site } from '../data/site';
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+---
+
+<header class="pointer-events-none fixed inset-x-0 top-3 z-50 flex justify-center px-3 sm:top-4 sm:px-4">
+  <nav aria-label="Primary" class="site-nav glass pointer-events-auto" data-site-nav data-compact="false" data-open="false">
+    <a href="/#home" class="nav-brand" aria-label={`${site.name} — home`}>
+      <CloverMark size={30} class="nav-clover" />
+      <span class="nav-brand-name">{site.name}</span>
+    </a>
+
+    <div class="nav-body" data-nav-body>
+      <ul class="nav-links">
+        {
+          nav.map((item) => (
+            <li class={item.label === 'Home' ? 'nav-home' : undefined}>
+              <a href={item.href} aria-current={item.href === path ? 'page' : undefined} class="nav-link">
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+
+      <button type="button" data-theme-toggle class="theme-btn" aria-label="Toggle dark / light mode" title="Toggle dark / light mode">
+        <svg class="hidden size-[18px] text-clay dark:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="4.2"></circle>
+          <path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"></path>
+        </svg>
+        <svg class="block size-[18px] text-emerald dark:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7Z"></path>
+        </svg>
+      </button>
+    </div>
+
+    <!-- compact-state opener (visible only when collapsed) -->
+    <button type="button" class="nav-opener" data-nav-opener aria-label="Open menu" aria-expanded="false">
+      <span class="nav-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+    </button>
+  </nav>
+</header>
+
+<style is:global>
+  .site-nav {
+    --nav-full: min(48rem, calc(100vw - 1.5rem));
+    --nav-compact: 7rem;
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: var(--nav-full);
+    height: 3.5rem;
+    padding: 0 0.4rem 0 0.75rem;
+    border-radius: 999px;
+    overflow: hidden;
+    transition:
+      width 0.6s cubic-bezier(0.34, 1.32, 0.64, 1),
+      box-shadow 0.4s ease,
+      background-color 0.4s ease;
+  }
+  .nav-brand {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 0.6rem;
+    padding-right: 0.5rem;
+    border-radius: 999px;
+  }
+  .nav-clover {
+    transition: transform 0.7s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .nav-brand:hover .nav-clover {
+    transform: rotate(72deg);
+  }
+  .nav-brand-name {
+    display: none;
+    white-space: nowrap;
+    font-size: 0.875rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+  @media (min-width: 1024px) {
+    .nav-brand-name {
+      display: inline;
+    }
+  }
+  .nav-body {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.25rem;
+    transition:
+      opacity 0.3s ease 0.12s,
+      transform 0.45s cubic-bezier(0.34, 1.4, 0.64, 1) 0.08s;
+  }
+  .nav-links {
+    display: flex;
+    flex: 1;
+    justify-content: center;
+    align-items: center;
+    gap: 0.1rem;
+    font-size: 0.8rem;
+    font-weight: 500;
+  }
+  @media (min-width: 640px) {
+    .nav-links {
+      gap: 0.25rem;
+      font-size: 0.875rem;
+    }
+  }
+  .nav-home {
+    display: none;
+  }
+  @media (min-width: 400px) {
+    .nav-home {
+      display: block;
+    }
+  }
+  .nav-link {
+    display: block;
+    white-space: nowrap;
+    border-radius: 999px;
+    padding: 0.5rem 0.55rem;
+    color: var(--ink-soft);
+  }
+  @media (min-width: 640px) {
+    .nav-link {
+      padding: 0.5rem 1rem;
+    }
+  }
+  .nav-link:hover {
+    color: var(--ink);
+    background: var(--glass);
+  }
+  .nav-link[aria-current='page'] {
+    color: var(--ink);
+    background: color-mix(in oklab, var(--mint) 14%, transparent);
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--mint) 35%, transparent);
+  }
+  .theme-btn {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 2.6rem;
+    height: 2.6rem;
+    border-radius: 999px;
+    border: 1px solid var(--glass-border);
+    background: var(--glass);
+  }
+  .nav-opener {
+    position: absolute;
+    right: 0.4rem;
+    top: 50%;
+    translate: 0 -50%;
+    display: grid;
+    place-items: center;
+    width: 2.6rem;
+    height: 2.6rem;
+    border-radius: 999px;
+    border: 1px solid var(--glass-border);
+    background: var(--glass);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease;
+  }
+  .nav-dots {
+    display: flex;
+    gap: 3px;
+  }
+  .nav-dots i {
+    display: block;
+    width: 4px;
+    height: 4px;
+    border-radius: 999px;
+    background: var(--mint);
+    box-shadow: 0 0 6px var(--mint);
+  }
+
+  /* ---- compact state ---- */
+  .site-nav[data-compact='true']:not([data-open='true']) {
+    width: var(--nav-compact);
+    box-shadow:
+      var(--glass-glow),
+      0 10px 30px -12px rgb(0 0 0 / 0.55),
+      0 0 0 1px color-mix(in oklab, var(--mint) 22%, transparent);
+  }
+  .site-nav[data-compact='true']:not([data-open='true']) .nav-body {
+    opacity: 0;
+    transform: translateX(16px) scale(0.96);
+    pointer-events: none;
+    transition:
+      opacity 0.15s ease,
+      transform 0.2s ease;
+  }
+  .site-nav[data-compact='true']:not([data-open='true']) .nav-brand-name {
+    display: none;
+  }
+  .site-nav[data-compact='true']:not([data-open='true']) .nav-opener {
+    opacity: 1;
+    pointer-events: auto;
+    transition: opacity 0.3s ease 0.2s;
+  }
+  .site-nav[data-compact='true']:not([data-open='true']) .nav-clover {
+    transform: rotate(-36deg);
+  }
+</style>
+
+<script>
+  /**
+   * Collapses the navbar after scrolling; re-opens on hover (fine pointers), tap, or focus.
+   * Bound once per page load (the header is re-rendered on each ClientRouter navigation).
+   */
+  function setup() {
+    const navEl = document.querySelector<HTMLElement>('[data-site-nav]');
+    if (!navEl || navEl.dataset.bound) return;
+    navEl.dataset.bound = '1';
+    const opener = navEl.querySelector<HTMLButtonElement>('[data-nav-opener]')!;
+    const canHover = matchMedia('(hover: hover) and (pointer: fine)').matches;
+    const THRESHOLD = 140;
+    let openedAtY = 0;
+    let leaveTimer = 0;
+
+    const setOpen = (open: boolean) => {
+      navEl.dataset.open = String(open);
+      opener.setAttribute('aria-expanded', String(open));
+      if (open) openedAtY = scrollY;
+    };
+    const update = () => {
+      const compact = scrollY > THRESHOLD;
+      navEl.dataset.compact = String(compact);
+      if (!compact) setOpen(false);
+      // an explicitly opened menu closes again once the visitor scrolls on a bit
+      else if (navEl.dataset.open === 'true' && !navEl.matches(':hover, :focus-within') && Math.abs(scrollY - openedAtY) > 160) setOpen(false);
+    };
+    let raf = 0;
+    const onScroll = () => (raf ||= requestAnimationFrame(() => ((raf = 0), update())));
+
+    if (canHover) {
+      navEl.addEventListener('pointerenter', () => {
+        clearTimeout(leaveTimer);
+        if (navEl.dataset.compact === 'true') setOpen(true);
+      });
+      navEl.addEventListener('pointerleave', () => {
+        leaveTimer = window.setTimeout(() => !navEl.matches(':focus-within') && setOpen(false), 280);
+      });
+    }
+    // tap the badge (or its opener) to expand
+    opener.addEventListener('click', (e) => {
+      e.stopPropagation();
+      setOpen(true);
+      navEl.querySelector<HTMLElement>('.nav-link')?.focus({ preventScroll: true });
+    });
+    navEl.addEventListener('click', (e) => {
+      if (navEl.dataset.compact === 'true' && navEl.dataset.open !== 'true') {
+        e.preventDefault(); // first tap on a collapsed badge opens it instead of navigating
+        setOpen(true);
+      } else if ((e.target as Element).closest('.nav-link, .nav-brand')) {
+        setTimeout(() => setOpen(false), 350);
+      }
+    });
+    // keyboard users: focusing anything inside opens it
+    navEl.addEventListener('focusin', () => navEl.dataset.compact === 'true' && setOpen(true));
+    navEl.addEventListener('focusout', () => setTimeout(() => !navEl.matches(':focus-within, :hover') && setOpen(false), 50));
+    const onDocDown = (e: PointerEvent) => !navEl.contains(e.target as Node) && setOpen(false);
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && navEl.dataset.open === 'true' && (setOpen(false), opener.focus());
+    document.addEventListener('pointerdown', onDocDown, { passive: true });
+    document.addEventListener('keydown', onKey);
+    addEventListener('scroll', onScroll, { passive: true });
+    update();
+    document.addEventListener(
+      'astro:before-swap',
+      () => {
+        removeEventListener('scroll', onScroll);
+        document.removeEventListener('pointerdown', onDocDown);
+        document.removeEventListener('keydown', onKey);
+      },
+      { once: true },
+    );
+  }
+  document.addEventListener('astro:page-load', setup);
+</script>

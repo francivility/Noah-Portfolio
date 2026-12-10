@@ -1,0 +1,115 @@
+---
+/**
+ * Decorative botanical/editorial frame: double mist-slate filigree rule + 5-leaf clover corner
+ * flourishes. Wrap any element: <OrnateFrame radius="28px"><img …/></OrnateFrame>
+ * Purely decorative (aria-hidden); the wrapped content is untouched.
+ */
+interface Props {
+  class?: string;
+  radius?: string;
+  inset?: string;
+  corner?: string;
+}
+const { class: className = '', radius = '24px', inset = '10px', corner = 'clamp(40px, 12%, 64px)' } = Astro.props;
+const leaf =
+  'M0 0 C-5.28 -7.92 -20.68 -18.48 -20.68 -31.68 C-20.68 -40.92 -14.96 -44.88 -8.36 -44 C-3.96 -43.56 -1.32 -40.92 0 -36.96 C1.32 -40.92 3.96 -43.56 8.36 -44 C14.96 -44.88 20.68 -40.92 20.68 -31.68 C20.68 -18.48 5.28 -7.92 0 0 Z';
+const corners = ['tl', 'tr', 'bl', 'br'];
+---
+
+<div class:list={['ornate relative', className]} style={`--o-radius:${radius};--o-inset:${inset};--o-corner:${corner}`}>
+  <slot />
+  <span class="ornate-rule" aria-hidden="true"></span>
+  <span class="ornate-rule ornate-rule--inner" aria-hidden="true"></span>
+  {
+    corners.map((c) => (
+      <svg class={`ornate-corner ornate-${c}`} viewBox="0 0 80 80" aria-hidden="true" fill="none">
+        <path class="o-line" d="M34 11 C44 11 48 5 57 6 C64 7 64 14 58 15 C54 16 52 12 55 10" />
+        <path class="o-line" d="M11 34 C11 44 5 48 6 57 C7 64 14 64 15 58 C16 54 12 52 10 55" />
+        <path class="o-line o-thin" d="M30 18 C40 18 44 14 50 15" />
+        <path class="o-line o-thin" d="M18 30 C18 40 14 44 15 50" />
+        <circle class="o-dot" cx="66" cy="9" r="1.6" />
+        <circle class="o-dot" cx="9" cy="66" r="1.6" />
+        <g transform="translate(19 19) scale(0.3)">
+          {[0, 72, 144, 216, 288].map((a) => <path class="o-leaf" d={leaf} transform={`rotate(${a})`} />)}
+          <circle r="4.5" class="o-core" />
+        </g>
+      </svg>
+    ))
+  }
+</div>
+
+<style is:global>
+  .ornate {
+    --o-line: #9db2c7; /* mist slate */
+    --o-leaf: #8fae95; /* dusty sage */
+    --o-leaf-edge: #e3ebdf;
+    --o-core: #d48c6c; /* terracotta */
+    border-radius: var(--o-radius);
+  }
+  [data-theme='light'] .ornate {
+    --o-line: #6f8aa3;
+    --o-leaf: #6f9a7b;
+    --o-leaf-edge: #2f4a38;
+    --o-core: #b0583a;
+  }
+  .ornate-rule {
+    position: absolute;
+    inset: var(--o-inset);
+    border: 1px solid color-mix(in oklab, var(--o-line) 55%, transparent);
+    border-radius: calc(var(--o-radius) - var(--o-inset) * 0.6);
+    pointer-events: none;
+    z-index: 2;
+  }
+  .ornate-rule--inner {
+    inset: calc(var(--o-inset) + 5px);
+    border-color: color-mix(in oklab, var(--o-line) 24%, transparent);
+    border-radius: calc(var(--o-radius) - var(--o-inset));
+  }
+  .ornate-corner {
+    position: absolute;
+    width: var(--o-corner);
+    height: var(--o-corner);
+    pointer-events: none;
+    z-index: 3;
+    filter: drop-shadow(0 0 5px color-mix(in oklab, var(--o-line) 35%, transparent));
+  }
+  .ornate-tl {
+    top: calc(var(--o-inset) - 9px);
+    left: calc(var(--o-inset) - 9px);
+  }
+  .ornate-tr {
+    top: calc(var(--o-inset) - 9px);
+    right: calc(var(--o-inset) - 9px);
+    transform: scaleX(-1);
+  }
+  .ornate-bl {
+    bottom: calc(var(--o-inset) - 9px);
+    left: calc(var(--o-inset) - 9px);
+    transform: scaleY(-1);
+  }
+  .ornate-br {
+    bottom: calc(var(--o-inset) - 9px);
+    right: calc(var(--o-inset) - 9px);
+    transform: scale(-1, -1);
+  }
+  .ornate-corner .o-line {
+    stroke: var(--o-line);
+    stroke-width: 1.4;
+    stroke-linecap: round;
+  }
+  .ornate-corner .o-thin {
+    stroke-width: 0.8;
+    opacity: 0.6;
+  }
+  .ornate-corner .o-dot {
+    fill: var(--o-line);
+  }
+  .ornate-corner .o-leaf {
+    fill: var(--o-leaf);
+    stroke: var(--o-leaf-edge);
+    stroke-width: 2.5;
+  }
+  .ornate-corner .o-core {
+    fill: var(--o-core);
+  }
+</style>

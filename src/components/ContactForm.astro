@@ -1,0 +1,155 @@
+---
+/**
+ * Contact form → POST /api/contact (Node.js + nodemailer → Noah's Gmail).
+ * Exactly three fields. Only @gmail.com addresses are accepted — checked here for instant
+ * feedback and again on the server, which is the real gate.
+ */
+import { LIMITS } from '../lib/validate';
+---
+
+<form class="contact-form glass-strong relative rounded-[32px] p-6 sm:p-9" data-contact-form action="/api/contact" method="post" novalidate>
+  <div class="grid gap-5">
+    <div>
+      <label for="cf-name" class="field-label">Name</label>
+      <input id="cf-name" class="field" name="name" autocomplete="name" required maxlength={LIMITS.name} aria-describedby="cf-name-err" />
+      <p id="cf-name-err" class="field-error" data-error="name"></p>
+    </div>
+    <div>
+      <label for="cf-email" class="field-label">Email <span class="font-normal tracking-normal normal-case text-ink-mute">(Gmail only)</span></label>
+      <input
+        id="cf-email"
+        class="field"
+        name="email"
+        type="email"
+        inputmode="email"
+        autocomplete="email"
+        required
+        placeholder="yourname@gmail.com"
+        aria-describedby="cf-email-err"
+      />
+      <p id="cf-email-err" class="field-error" data-error="email"></p>
+    </div>
+    <div>
+      <label for="cf-message" class="field-label">Message</label>
+      <textarea id="cf-message" class="field min-h-40 resize-y" name="message" required maxlength={LIMITS.message} aria-describedby="cf-message-err"></textarea>
+      <p id="cf-message-err" class="field-error" data-error="message"></p>
+    </div>
+    <!-- honeypot: hidden from people, bots fill it -->
+    <input type="text" name="botcheck" class="hidden" tabindex="-1" autocomplete="off" aria-hidden="true" />
+  </div>
+
+  <div class="mt-7 flex flex-wrap items-center justify-end gap-4">
+    <button type="submit" class="btn btn-primary min-w-44 disabled:opacity-60" data-submit data-press>
+      <span data-label>Send message</span>
+      <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12 20 4l-6 16-3-7-7-1Z"></path></svg>
+    </button>
+  </div>
+  <p class="form-status mt-5 min-h-6 text-sm" role="status" aria-live="polite" data-status></p>
+</form>
+
+<style>
+  .field-label {
+    display: block;
+    margin-bottom: 0.5rem;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+  }
+  .field-error {
+    min-height: 1.1rem;
+    margin-top: 0.4rem;
+    font-size: 0.8rem;
+    color: #f08b7e;
+  }
+  :global([data-theme='light']) .field-error {
+    color: #b3392b;
+  }
+  .field[aria-invalid='true'] {
+    border-color: #f08b7e;
+    box-shadow: 0 0 0 4px rgb(240 139 126 / 0.15);
+  }
+  .form-status[data-tone='ok'] {
+    color: var(--mint);
+  }
+  .form-status[data-tone='err'] {
+    color: #f08b7e;
+  }
+</style>
+
+<script>
+  import { validateContact, isGmail, GMAIL_ERROR, type FieldErrors } from '../lib/validate';
+
+  function setup() {
+    const form = document.querySelector<HTMLFormElement>('[data-contact-form]');
+    if (!form || form.dataset.bound) return;
+    form.dataset.bound = '1';
+    const status = form.querySelector<HTMLElement>('[data-status]')!;
+    const button = form.querySelector<HTMLButtonElement>('[data-submit]')!;
+    const label = button.querySelector<HTMLElement>('[data-label]')!;
+    const fields = ['name', 'email', 'message'] as const;
+
+    const showErrors = (errors: FieldErrors) => {
+      for (const f of fields) {
+        const input = form.elements.namedItem(f) as HTMLInputElement;
+        const msg = errors[f] ?? '';
+        form.querySelector<HTMLElement>(`[data-error="${f}"]`)!.textContent = msg;
+        input.setAttribute('aria-invalid', msg ? 'true' : 'false');
+      }
+    };
+    const say = (msg: string, tone: 'ok' | 'err' | '' = '') => {
+      status.textContent = msg;
+      status.dataset.tone = tone;
+    };
+
+    // Live Gmail check as soon as the visitor leaves the email field
+    const email = form.elements.namedItem('email') as HTMLInputElement;
+    email.addEventListener('blur', () => {
+      if (!email.value.trim()) return;
+      const bad = !isGmail(email.value);
+      form.querySelector<HTMLElement>('[data-error="email"]')!.textContent = bad ? GMAIL_ERROR : '';
+      email.setAttribute('aria-invalid', bad ? 'true' : 'false');
+    });
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const fd = new FormData(form);
+      if (fd.get('botcheck')) return;
+      const { data, errors } = validateContact(Object.fromEntries(fd.entries()));
+      showErrors(errors);
+      if (Object.keys(errors).length) {
+        say('');
+        const first = fields.find((f) => errors[f]);
+        (form.elements.namedItem(first!) as HTMLElement).focus();
+        return;
+      }
+
+      button.disabled = true;
+      label.textContent = 'Sending…';
+      say('');
+      try {
+        const res = await fetch('/api/contact', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify(data),
+        });
+        const body = await res.json().catch(() => ({}));
+        if (res.ok && body.ok) {
+          form.reset();
+          showErrors({});
+          say('Thank you — your message has been sent.', 'ok');
+        } else {
+          if (body.errors) showErrors(body.errors);
+          say(body.error ?? 'Please check the highlighted fields.', 'err');
+        }
+      } catch {
+        say('Network error — please try again.', 'err');
+      } finally {
+        button.disabled = false;
+        label.textContent = 'Send message';
+      }
+    });
+  }
+  document.addEventListener('astro:page-load', setup);
+</script>

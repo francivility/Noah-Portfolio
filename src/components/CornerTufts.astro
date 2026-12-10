@@ -1,0 +1,77 @@
+---
+/**
+ * Minimal swaying grass tufts tucked into the bottom-left and bottom-right corners of a
+ * `relative` section — a light botanical touch instead of full-width grass lines.
+ */
+let seed = 11;
+const rnd = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
+const H = 120;
+const blades = Array.from({ length: 11 }, (_, i) => {
+  const x = 14 + i * 9 + rnd() * 6;
+  const h = 40 + rnd() * 70 - Math.abs(i - 5) * 4;
+  const lean = 6 + rnd() * 22 + i * 1.5;
+  const w = 1.4 + rnd() * 1.4;
+  return {
+    d: `M${(x - w).toFixed(1)} ${H} Q${(x + lean * 0.3).toFixed(1)} ${(H - h * 0.55).toFixed(1)} ${(x + lean).toFixed(1)} ${(H - h).toFixed(1)} Q${(x + lean * 0.3 + w).toFixed(1)} ${(H - h * 0.5).toFixed(1)} ${(x + w).toFixed(1)} ${H} Z`,
+    g: i % 3,
+  };
+});
+const groups = [0, 1, 2].map((g) => blades.filter((b) => b.g === g).map((b) => b.d));
+---
+
+{
+  ['left', 'right'].map((side) => (
+    <svg class={`tuft tuft-${side}`} viewBox={`0 0 140 ${H}`} aria-hidden="true">
+      {groups.map((g, i) => (
+        <g class={`tuft-sway tuft-sway-${i}`}>
+          {g.map((d) => (
+            <path d={d} />
+          ))}
+        </g>
+      ))}
+    </svg>
+  ))
+}
+
+<style>
+  .tuft {
+    position: absolute;
+    bottom: 0;
+    width: clamp(90px, 14vw, 150px);
+    height: auto;
+    pointer-events: none;
+    z-index: -1;
+    opacity: 0.5;
+    fill: var(--sage);
+  }
+  .tuft-left {
+    left: 0;
+  }
+  .tuft-right {
+    right: 0;
+    transform: scaleX(-1);
+    fill: var(--slate);
+    opacity: 0.4;
+  }
+  .tuft-sway {
+    transform-box: view-box;
+    transform-origin: 20% 100%;
+    animation: tuft-sway 5.5s ease-in-out infinite alternate;
+  }
+  .tuft-sway-1 {
+    animation-duration: 7s;
+    animation-delay: -2s;
+  }
+  .tuft-sway-2 {
+    animation-duration: 4.6s;
+    animation-delay: -3s;
+  }
+  @keyframes tuft-sway {
+    from {
+      transform: skewX(-6deg);
+    }
+    to {
+      transform: skewX(5deg);
+    }
+  }
+</style>

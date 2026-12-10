@@ -1,0 +1,319 @@
+---
+/**
+ * Horizontal-scrolling quotes by renowned photographers (after Featured Albums).
+ * Every quote was checked against a published source before being added — see `source`.
+ *  - Ansel Adams, Henri Cartier-Bresson, Dorothea Lange, Diane Arbus: Wikiquote "sourced" entries
+ *  - Sebastião Salgado: TED Blog Q&A, 1 May 2013 (his own words)
+ *  - Fan Ho: M+ museum video interview, 9 Nov 2017 (his own words)
+ * Interaction: native touch swipe + scroll-snap, mouse drag, arrow buttons, dots, ←/→ keys, trackpad.
+ */
+import CloverMark from './CloverMark.astro';
+import CornerTufts from './CornerTufts.astro';
+
+const quotes = [
+  {
+    text: 'There are always two people in every picture: the photographer and the viewer.',
+    author: 'Ansel Adams',
+    source: 'Playboy interview, 1983',
+    accent: 'var(--slate)',
+  },
+  {
+    text: 'The camera is an instrument that teaches people how to see without a camera.',
+    author: 'Dorothea Lange',
+    source: 'Dorothea Lange: A Photographer’s Life, 1978',
+    accent: 'var(--clay)',
+  },
+  {
+    text: 'The picture-story involves a joint operation of the brain, the eye and the heart.',
+    author: 'Henri Cartier-Bresson',
+    source: 'The Decisive Moment, 1952',
+    accent: 'var(--lavender)',
+  },
+  {
+    text: 'It was a language that didn’t need any translation because photography can be read in many languages.',
+    author: 'Sebastião Salgado',
+    source: 'TED Blog interview, 2013',
+    accent: 'var(--teal)',
+  },
+  {
+    text: 'I consider photography as the art of light.',
+    author: 'Fan Ho',
+    source: 'M+ interview, 2017',
+    accent: 'var(--sage)',
+  },
+  {
+    text: 'A photograph is a secret about a secret. The more it tells you, the less you know.',
+    author: 'Diane Arbus',
+    source: 'Diane Arbus: Revelations, 2003',
+    accent: 'var(--clay)',
+  },
+];
+---
+
+<section id="quotes" class="quotes relative overflow-hidden py-24 sm:py-32" aria-labelledby="quotes-title">
+  <div class="pointer-events-none absolute inset-0 -z-10" aria-hidden="true">
+    <div class="absolute top-1/2 left-1/4 h-[60%] w-[45%] -translate-y-1/2 rounded-full bg-[var(--slate)] opacity-[0.07] blur-[120px]"></div>
+    <div class="absolute top-1/2 right-[10%] h-[50%] w-[35%] -translate-y-1/2 rounded-full bg-[var(--clay)] opacity-[0.06] blur-[120px]"></div>
+  </div>
+
+  <div class="mx-auto max-w-6xl px-4 text-center" data-reveal>
+    <p class="eyebrow glass"><CloverMark size={14} variant="outline" class="text-mint" />Words on Photography</p>
+    <h2 id="quotes-title" class="section-title mt-6">Through <span class="hl-warm">their</span> lens</h2>
+    <p class="mt-4 text-sm text-ink-mute">Swipe, drag or use the arrows</p>
+  </div>
+
+  <div class="relative mt-14" data-reveal>
+    <div
+      class="qc-track"
+      data-qc-track
+      tabindex="0"
+      role="region"
+      aria-roledescription="carousel"
+      aria-label="Quotes by renowned photographers"
+    >
+      {
+        quotes.map((q, i) => (
+          <figure class="qc-card" data-qc-card style={`--accent:${q.accent}`} aria-roledescription="slide" aria-label={`${i + 1} of ${quotes.length}`}>
+            <span class="qc-mark" aria-hidden="true">“</span>
+            <blockquote>
+              <p class="qc-text">{q.text}</p>
+            </blockquote>
+            <figcaption class="qc-cap">
+              <span class="qc-author">{q.author}</span>
+              <span class="qc-source">{q.source}</span>
+            </figcaption>
+          </figure>
+        ))
+      }
+    </div>
+
+    <div class="mt-10 flex items-center justify-center gap-5 px-4">
+      <button type="button" class="qc-btn glass" data-qc-prev aria-label="Previous quote" data-press>
+        <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg>
+      </button>
+      <div class="flex items-center gap-2" role="tablist" aria-label="Choose a quote">
+        {
+          quotes.map((q, i) => (
+            <button type="button" class="qc-dot" data-qc-dot={i} role="tab" aria-label={`Quote by ${q.author}`} style={`--accent:${q.accent}`} />
+          ))
+        }
+      </div>
+      <button type="button" class="qc-btn glass" data-qc-next aria-label="Next quote" data-press>
+        <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
+      </button>
+    </div>
+  </div>
+
+  <CornerTufts />
+</section>
+
+<style>
+  .qc-track {
+    --card: clamp(280px, 80vw, 520px);
+    --gap: clamp(1rem, 3vw, 1.75rem);
+    display: flex;
+    gap: var(--gap);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: calc((100% - var(--card)) / 2);
+    padding: 1.5rem calc((100% - var(--card)) / 2) 2rem;
+    scrollbar-width: none;
+    cursor: grab;
+    -webkit-overflow-scrolling: touch;
+  }
+  .qc-track::-webkit-scrollbar {
+    display: none;
+  }
+  .qc-track:focus-visible {
+    outline-offset: -4px;
+  }
+  .qc-track.is-dragging {
+    cursor: grabbing;
+    scroll-snap-type: none;
+    user-select: none;
+  }
+  .qc-card {
+    position: relative;
+    flex: 0 0 var(--card);
+    scroll-snap-align: center;
+    display: flex;
+    flex-direction: column;
+    min-height: 19rem;
+    padding: 2.2rem 2rem 1.8rem;
+    border-radius: 30px;
+    background: linear-gradient(160deg, color-mix(in oklab, var(--surface-2) 92%, var(--accent)), var(--surface));
+    border: 1px solid color-mix(in oklab, var(--accent) 30%, var(--line));
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.06),
+      0 24px 50px -28px rgb(0 0 0 / 0.55);
+    opacity: 0.5;
+    transform: scale(0.94);
+    transition:
+      opacity 0.5s ease,
+      transform 0.6s cubic-bezier(0.34, 1.3, 0.64, 1),
+      border-color 0.5s ease;
+  }
+  .qc-card.is-active {
+    opacity: 1;
+    transform: none;
+    border-color: color-mix(in oklab, var(--accent) 55%, var(--line));
+  }
+  .qc-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 2rem;
+    right: 2rem;
+    height: 2px;
+    border-radius: 2px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+    opacity: 0.8;
+  }
+  .qc-mark {
+    font-family: var(--font-serif);
+    font-size: 4.5rem;
+    line-height: 0.6;
+    color: var(--accent);
+    height: 2rem;
+  }
+  .qc-text {
+    margin-top: 0.8rem;
+    font-family: var(--font-serif);
+    font-size: clamp(1.45rem, 3.2vw, 1.95rem);
+    line-height: 1.22;
+    color: var(--ink);
+    text-wrap: pretty;
+  }
+  .qc-cap {
+    margin-top: auto;
+    padding-top: 1.6rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+  .qc-author {
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+  .qc-source {
+    font-size: 0.78rem;
+    font-style: italic;
+    color: var(--ink-mute);
+  }
+  .qc-btn {
+    display: grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    border-radius: 999px;
+  }
+  .qc-btn:disabled {
+    opacity: 0.35;
+  }
+  .qc-dot {
+    width: 0.55rem;
+    height: 0.55rem;
+    border-radius: 999px;
+    background: var(--line-strong);
+    transition:
+      width 0.45s cubic-bezier(0.34, 1.56, 0.64, 1),
+      background-color 0.3s;
+  }
+  .qc-dot[aria-selected='true'] {
+    width: 1.8rem;
+    background: var(--accent);
+  }
+</style>
+
+<script>
+  function setup() {
+    const track = document.querySelector<HTMLElement>('[data-qc-track]');
+    if (!track || track.dataset.bound) return;
+    track.dataset.bound = '1';
+    const cards = Array.from(track.querySelectorAll<HTMLElement>('[data-qc-card]'));
+    const dots = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-qc-dot]'));
+    const prev = document.querySelector<HTMLButtonElement>('[data-qc-prev]')!;
+    const next = document.querySelector<HTMLButtonElement>('[data-qc-next]')!;
+    let active = 0;
+
+    const centerOf = (el: HTMLElement) => el.offsetLeft + el.offsetWidth / 2;
+    const goTo = (i: number, smooth = true) => {
+      const idx = Math.max(0, Math.min(cards.length - 1, i));
+      const left = centerOf(cards[idx]) - track.clientWidth / 2;
+      track.scrollTo({ left, behavior: smooth ? 'smooth' : 'auto' });
+    };
+    const sync = () => {
+      const mid = track.scrollLeft + track.clientWidth / 2;
+      let best = 0;
+      let bestD = Infinity;
+      cards.forEach((c, i) => {
+        const d = Math.abs(centerOf(c) - mid);
+        if (d < bestD) (bestD = d), (best = i);
+      });
+      active = best;
+      cards.forEach((c, i) => c.classList.toggle('is-active', i === best));
+      dots.forEach((d, i) => d.setAttribute('aria-selected', String(i === best)));
+      prev.disabled = best === 0;
+      next.disabled = best === cards.length - 1;
+    };
+    let raf = 0;
+    track.addEventListener('scroll', () => (raf ||= requestAnimationFrame(() => ((raf = 0), sync()))), { passive: true });
+
+    prev.addEventListener('click', () => goTo(active - 1));
+    next.addEventListener('click', () => goTo(active + 1));
+    dots.forEach((d, i) => d.addEventListener('click', () => goTo(i)));
+    track.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') (e.preventDefault(), goTo(active + 1));
+      if (e.key === 'ArrowLeft') (e.preventDefault(), goTo(active - 1));
+    });
+    cards.forEach((c, i) => c.addEventListener('click', () => !dragMoved && i !== active && goTo(i)));
+
+    // Mouse drag (touch uses native swipe + scroll-snap)
+    let startX = 0;
+    let startLeft = 0;
+    let dragging = false;
+    let dragMoved = false;
+    let startIndex = 0;
+    track.addEventListener('pointerdown', (e) => {
+      if (e.pointerType !== 'mouse' || e.button !== 0) return;
+      dragging = true;
+      dragMoved = false;
+      startIndex = active;
+      startX = e.clientX;
+      startLeft = track.scrollLeft;
+      track.setPointerCapture(e.pointerId);
+    });
+    track.addEventListener('pointermove', (e) => {
+      if (!dragging) return;
+      const dx = e.clientX - startX;
+      if (Math.abs(dx) > 4 && !dragMoved) {
+        dragMoved = true;
+        track.classList.add('is-dragging');
+      }
+      if (dragMoved) track.scrollLeft = startLeft - dx;
+    });
+    const endDrag = (e: PointerEvent) => {
+      if (!dragging) return;
+      dragging = false;
+      if (track.hasPointerCapture(e.pointerId)) track.releasePointerCapture(e.pointerId);
+      if (!dragMoved) return;
+      const dx = e.clientX - startX;
+      track.classList.remove('is-dragging');
+      sync(); // nearest card after the drag
+      let target = active;
+      // a short flick still moves one card in the flick direction
+      if (Math.abs(dx) > 50 && target === startIndex) target = startIndex + (dx < 0 ? 1 : -1);
+      goTo(target);
+      setTimeout(() => (dragMoved = false), 50);
+    };
+    track.addEventListener('pointerup', endDrag);
+    track.addEventListener('pointercancel', endDrag);
+
+    sync();
+  }
+  document.addEventListener('astro:page-load', setup);
+</script>

@@ -1,0 +1,63 @@
+---
+import { ClientRouter } from 'astro:transitions';
+import '../styles/global.css';
+import { site, summary } from '../data/site';
+import Ambient from '../components/Ambient.astro';
+
+interface Props {
+  title?: string;
+  description?: string;
+  /** Disable Lenis smooth scroll (e.g. fullscreen lightbox pages) */
+  smoothScroll?: boolean;
+  image?: string;
+}
+const { title, description = summary, smoothScroll = true, image } = Astro.props;
+const pageTitle = title ? `${title} — ${site.name}` : site.name;
+const canonical = new URL(Astro.url.pathname, Astro.site ?? site.url);
+---
+
+<!doctype html>
+<html lang="en" data-theme="dark" data-lenis={smoothScroll ? 'on' : 'off'}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="theme-color" content="#141210" />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    {image && <meta property="og:image" content={new URL(image, Astro.site ?? site.url)} />}
+
+    <!-- Zero-flash theme: runs before first paint. Dark is the default. -->
+    <script is:inline>
+      (function () {
+        var t = null;
+        var q = new URLSearchParams(location.search).get('theme');
+        try {
+          if (q === 'light' || q === 'dark') localStorage.setItem('theme', q);
+          t = localStorage.getItem('theme');
+        } catch (e) { t = q; }
+        if (t !== 'light' && t !== 'dark') t = 'dark';
+        var d = document.documentElement;
+        d.setAttribute('data-theme', t);
+        d.classList.add('js');
+        var m = document.querySelector('meta[name="theme-color"]');
+        if (m) m.setAttribute('content', t === 'light' ? '#F6F2EB' : '#141210');
+      })();
+    </script>
+
+    <ClientRouter />
+  </head>
+  <body class="min-h-dvh">
+    <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[100] btn btn-primary">Skip to content</a>
+    <Ambient />
+    <slot />
+
+    <script>
+      import '../scripts/app';
+    </script>
+  </body>
+</html>

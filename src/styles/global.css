@@ -1,0 +1,327 @@
+@import "tailwindcss";
+@import "@fontsource-variable/plus-jakarta-sans";
+@import "@fontsource/instrument-serif/latin-400.css";
+@import "@fontsource/instrument-serif/latin-400-italic.css";
+@import "lenis/dist/lenis.css";
+
+/* Dark mode is driven by <html data-theme="dark|light"> (set before paint in BaseLayout). */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* ------------------------------------------------------------------ */
+/*  Design tokens                                                     */
+/* ------------------------------------------------------------------ */
+/* Editorial botanical palette — espresso/charcoal & alabaster bases; dusty sage, mist slate-blue,
+   terracotta clay, lavender mist and slate-teal accents. No gold anywhere. */
+:root,
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #141210;
+  --bg-2: #1b1815;
+  --bg-3: #23201c;
+  --ink: #f3ede4;
+  --ink-soft: rgb(243 237 228 / 0.76);
+  --ink-mute: rgb(243 237 228 / 0.5);
+  --line: rgb(255 255 255 / 0.1);
+  --line-strong: rgb(255 255 255 / 0.18);
+
+  --glass: rgb(42 38 34 / 0.5);
+  --glass-strong: rgb(31 28 25 / 0.74);
+  --glass-border: rgb(255 255 255 / 0.1);
+  --glass-glow: inset 0 1px 0 rgb(255 255 255 / 0.08), inset 0 0 48px rgb(157 178 199 / 0.04);
+  --glass-shadow: 0 24px 60px -20px rgb(0 0 0 / 0.6);
+  --surface: #211e1b;
+  --surface-2: #2a2622;
+
+  --mint: #a8bfa3; /* dusty sage — primary accent */
+  --sage: #a8bfa3;
+  --emerald: #6f978a; /* deep sage-teal — glows */
+  --clay: #d48c6c; /* terracotta */
+  --slate: #9db2c7; /* mist slate-blue */
+  --lavender: #bdb6da; /* lavender mist */
+  --teal: #86b5b0; /* muted slate-teal */
+  --fog: rgb(190 200 210 / 0.14);
+
+  --btn-ink: #1b1815;
+  --btn-bg: linear-gradient(135deg, #f3ede4 0%, #e2e2de 50%, #c9d3dc 100%);
+
+  --clover-a: #d3e0cf;
+  --clover-b: #7f9f86;
+  --clover-vein: rgb(20 18 16 / 0.35);
+  --clover-core: #d48c6c;
+
+  --hill-1: #2a2e30;
+  --hill-2: #222628;
+  --hill-3: #1b1e20;
+  --hill-4: #141618;
+  --sky-top: #141210;
+  --sky-bottom: #1e2327;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f6f2eb;
+  --bg-2: #ede7dd;
+  --bg-3: #e3dccf;
+  --ink: #1e1a17;
+  --ink-soft: rgb(30 26 23 / 0.76);
+  --ink-mute: rgb(30 26 23 / 0.54);
+  --line: rgb(30 26 23 / 0.1);
+  --line-strong: rgb(30 26 23 / 0.18);
+
+  --glass: rgb(255 255 255 / 0.6);
+  --glass-strong: rgb(255 255 255 / 0.78);
+  --glass-border: rgb(255 255 255 / 0.75);
+  --glass-glow: inset 0 1px 0 rgb(255 255 255 / 0.9), inset 0 0 40px rgb(255 255 255 / 0.35);
+  --glass-shadow: 0 24px 60px -24px rgb(60 50 40 / 0.22);
+  --surface: #fffdf9;
+  --surface-2: #f1ece4;
+
+  --mint: #557a60;
+  --sage: #557a60;
+  --emerald: #6b8f7e;
+  --clay: #b0583a;
+  --slate: #4d6680;
+  --lavender: #6c64a0;
+  --teal: #3b7c78;
+  --fog: rgb(255 255 255 / 0.55);
+
+  --btn-ink: #f6f2eb;
+  --btn-bg: linear-gradient(135deg, #2a2522 0%, #3c4652 100%);
+
+  --clover-a: #93b39a;
+  --clover-b: #4f6f59;
+  --clover-vein: rgb(255 255 255 / 0.45);
+  --clover-core: #b0583a;
+
+  --hill-1: #dad9d1;
+  --hill-2: #c6cbc4;
+  --hill-3: #aab4ad;
+  --hill-4: #8b9891;
+  --sky-top: #f6f2eb;
+  --sky-bottom: #e6e6e0;
+}
+
+@theme inline {
+  --font-sans: "Plus Jakarta Sans Variable", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --color-bg: var(--bg);
+  --color-bg-2: var(--bg-2);
+  --color-bg-3: var(--bg-3);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-ink-mute: var(--ink-mute);
+  --color-line: var(--line);
+  --color-mint: var(--mint);
+  --color-clay: var(--clay);
+  --color-emerald: var(--emerald);
+  --color-sage: var(--sage);
+  --color-slate: var(--slate);
+  --color-lavender: var(--lavender);
+  --color-teal: var(--teal);
+  --font-serif: "Instrument Serif", ui-serif, Georgia, serif;
+}
+
+/* ------------------------------------------------------------------ */
+/*  Base                                                              */
+/* ------------------------------------------------------------------ */
+html {
+  background: var(--bg);
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+body {
+  /* transparent so the fixed ambient layer (fireflies, drifting leaves) shows behind sections */
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--font-sans);
+  overflow-x: clip;
+}
+::selection {
+  background: color-mix(in oklab, var(--mint) 35%, transparent);
+}
+:focus-visible {
+  outline: 2px solid var(--mint);
+  outline-offset: 3px;
+  border-radius: 8px;
+}
+
+/* Smooth colour change when toggling theme in browsers without View Transitions */
+html.theme-anim,
+html.theme-anim * {
+  transition: background-color 0.5s ease, color 0.5s ease, border-color 0.5s ease, fill 0.5s ease !important;
+}
+/* Circular reveal when toggling theme (only during the theme transition, not page navigations) */
+html.theme-vt::view-transition-old(root),
+html.theme-vt::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+/* ------------------------------------------------------------------ */
+/*  Components                                                        */
+/* ------------------------------------------------------------------ */
+@layer components {
+  .glass {
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--glass-glow), var(--glass-shadow);
+    -webkit-backdrop-filter: blur(20px) saturate(140%);
+    backdrop-filter: blur(20px) saturate(140%);
+  }
+  .glass-strong {
+    background: var(--glass-strong);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--glass-glow), var(--glass-shadow);
+    -webkit-backdrop-filter: blur(24px) saturate(150%);
+    backdrop-filter: blur(24px) saturate(150%);
+  }
+
+  .eyebrow {
+    @apply inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-[0.7rem] font-semibold tracking-[0.22em] uppercase;
+    color: var(--ink-soft);
+  }
+
+  .hl-mint {
+    color: var(--mint);
+  }
+  .hl-warm {
+    background: linear-gradient(100deg, var(--clay), color-mix(in oklab, var(--clay) 45%, var(--lavender)));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-semibold tracking-wide transition-all duration-300;
+  }
+  .btn-primary {
+    background: var(--btn-bg);
+    color: var(--btn-ink);
+    box-shadow: 0 10px 30px -10px color-mix(in oklab, var(--emerald) 70%, transparent);
+  }
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 16px 40px -12px color-mix(in oklab, var(--emerald) 85%, transparent);
+  }
+  .btn-ghost {
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    color: var(--ink);
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
+  }
+  .btn-ghost:hover {
+    border-color: var(--line-strong);
+    transform: translateY(-2px);
+  }
+
+  .section-title {
+    @apply text-4xl font-semibold tracking-tight text-balance sm:text-5xl md:text-6xl;
+    line-height: 1.04;
+  }
+
+  .field {
+    @apply w-full rounded-2xl px-4 py-3 text-sm transition;
+    background: color-mix(in oklab, var(--bg) 40%, transparent);
+    border: 1px solid var(--line);
+    color: var(--ink);
+  }
+  .field::placeholder {
+    color: var(--ink-mute);
+  }
+  .field:focus {
+    outline: none;
+    border-color: var(--mint);
+    box-shadow: 0 0 0 4px color-mix(in oklab, var(--mint) 18%, transparent);
+  }
+}
+
+/* Film grain to add photographic texture over flat gradients */
+.grain::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.07;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+
+/* Scroll reveal (only hides content when JS is running) */
+html.js [data-reveal] {
+  opacity: 0;
+  transform: translate3d(0, 28px, 0);
+  transition: opacity 0.9s cubic-bezier(0.2, 0.7, 0.2, 1), transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1);
+  transition-delay: var(--reveal-delay, 0s);
+}
+html.js [data-reveal].is-in {
+  opacity: 1;
+  transform: none;
+}
+
+@keyframes spin-slow {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes drift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(2%, -1.5%, 0);
+  }
+}
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 16px, 0) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+  html.js [data-reveal] {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/*  Tactile micro-interactions: spring press on every button          */
+/* ------------------------------------------------------------------ */
+.btn,
+[data-press],
+button:not(.shelf-book) {
+  transition-property: transform, scale, opacity, background-color, border-color, box-shadow, color, filter;
+  transition-duration: 0.55s;
+  transition-timing-function: cubic-bezier(0.34, 1.56, 0.64, 1); /* overshoot = spring */
+  -webkit-tap-highlight-color: transparent;
+}
+.btn:active,
+[data-press]:not(.shelf-book):active,
+button:not(.shelf-book):not(:disabled):active {
+  transform: scale(0.93);
+  filter: brightness(1.08);
+  transition-duration: 0.12s;
+}
+.shelf-book:active {
+  scale: 0.98;
+}
+nav a {
+  transition: color 0.25s ease, background-color 0.25s ease, scale 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+nav a:active {
+  scale: 0.92;
+}

@@ -1,0 +1,14 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Nav from '../components/Nav.astro';
+import Albums from '../components/Albums.astro';
+import Footer from '../components/Footer.astro';
+---
+
+<BaseLayout title="Albums">
+  <Nav />
+  <main id="main" class="pt-16">
+    <Albums variant="all" />
+  </main>
+  <Footer />
+</BaseLayout>

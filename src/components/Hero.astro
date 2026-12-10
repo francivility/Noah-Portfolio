@@ -1,0 +1,74 @@
+---
+import BotanicalBackdrop from './BotanicalBackdrop.astro';
+import HeroClover from './three/HeroClover.tsx';
+import { getBackdrop } from '../lib/media';
+import { site } from '../data/site';
+
+const heroBackdrop = getBackdrop('hero');
+---
+
+<section id="home" data-parallax-root class="grain relative isolate flex min-h-[100svh] touch-pan-y flex-col overflow-hidden">
+  <BotanicalBackdrop photo={heroBackdrop} />
+
+  <div class="relative z-10 mx-auto flex w-full max-w-7xl flex-1 flex-col items-center justify-center px-4 pt-28 pb-10 text-center">
+    <!-- the main 3D clover is positioned on this box -->
+    <div data-clover-anchor class="intro size-[clamp(110px,26vw,220px)]" aria-hidden="true" style="--d:.1s"></div>
+
+    <h1 class="hero-name intro pointer-events-none relative z-0 mt-2 font-extrabold select-none" style="--d:.2s">
+      <span aria-hidden="true">{site.displayName}</span>
+      <span class="sr-only">{site.name}</span>
+    </h1>
+
+    <div class="intro relative z-10 mt-10 flex flex-wrap items-center justify-center gap-3" style="--d:.45s">
+      <a href="/albums" class="btn btn-primary" data-press>
+        Explore Albums
+        <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+      </a>
+      <a href="#contact" class="btn btn-ghost" data-press>Get in Touch</a>
+    </div>
+  </div>
+
+  <a href="#albums" class="scroll-cue-wrap relative z-10 mx-auto mb-8 flex flex-col items-center gap-2 text-xs text-ink-mute" aria-label="Scroll to albums">
+    <span class="scroll-cue block h-10 w-px bg-gradient-to-b from-[var(--ink-mute)] to-transparent"></span>
+  </a>
+
+  <!-- WebGL: main clover + dancing clover field (pointer-events: none) -->
+  <div data-clover-layer class="pointer-events-none absolute inset-0 z-20">
+    <HeroClover client:only="react" />
+  </div>
+</section>
+
+<style>
+  .intro {
+    animation: fade-up 1.1s cubic-bezier(0.2, 0.7, 0.2, 1) var(--d, 0s) backwards;
+  }
+  .hero-name {
+    font-size: clamp(6rem, 30vw, 19rem);
+    line-height: 0.82;
+    letter-spacing: -0.06em;
+    background: linear-gradient(180deg, var(--ink) 35%, color-mix(in oklab, var(--ink) 55%, var(--mint)) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    filter: drop-shadow(0 20px 50px color-mix(in oklab, var(--bg) 70%, transparent));
+    padding-right: 0.06em; /* keep the last letter from clipping with negative tracking */
+  }
+  .scroll-cue {
+    animation: cue 2.4s ease-in-out infinite;
+    transform-origin: top;
+  }
+  @keyframes cue {
+    0% {
+      transform: scaleY(0);
+      opacity: 1;
+    }
+    60% {
+      transform: scaleY(1);
+      opacity: 1;
+    }
+    100% {
+      transform: scaleY(1);
+      opacity: 0;
+    }
+  }
+</style>

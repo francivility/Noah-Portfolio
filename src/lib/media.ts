@@ -1,0 +1,119 @@
+/**
+ * Build-time media helpers.
+ *  - Portrait:  first image in src/assets/portrait/
+ *  - Backdrops: optional src/assets/backdrops/hero.* and footer.*
+ *  - Albums:    src/content/albums/<album>.json + every image in src/assets/albums/<album>/
+ *               An album only appears once its folder contains photos — no placeholders.
+ *               Camera metadata is read from each file's EXIF (never typed in by hand).
+ */
+import { getImage } from 'astro:assets';
+import { getCollection } from 'astro:content';
+import type { ImageMetadata } from 'astro';
+import path from 'node:path';
+import exifr from 'exifr';
+
+type Mod = { default: ImageMetadata };
+
+const albumFiles = import.meta.glob<Mod>('/src/assets/albums/**/*.{jpg,jpeg,png,webp,avif,JPG,JPEG,PNG,WEBP}', { eager: true });
+const portraitFiles = import.meta.glob<Mod>('/src/assets/portrait/*.{jpg,jpeg,png,webp,avif,JPG,JPEG,PNG,WEBP}', { eager: true });
+const backdropFiles = import.meta.glob<Mod>('/src/assets/backdrops/*.{jpg,jpeg,png,webp,avif,JPG,JPEG,PNG,WEBP}', { eager: true });
+
+const byName = (a: string, b: string) => a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' });
+
+export function getPortrait(): ImageMetadata | null {
+  const key = Object.keys(portraitFiles).sort(byName)[0];
+  return key ? portraitFiles[key].default : null;
+}
+
+export function getBackdrop(name: 'hero' | 'footer'): ImageMetadata | null {
+  const key = Object.keys(backdropFiles).find((k) => path.posix.basename(k).toLowerCase().startsWith(name + '.'));
+  return key ? backdropFiles[key].default : null;
+}
+
+/* ------------------------------------------------------------------ */
+
+export interface BookPhoto {
+  src: string; // single-page size (phones, shelf covers)
+  full: string; // full-spread size (desktop)
+  tiny: string; // 48px — blurred bleed behind photos that don't match the page shape
+  width: number;
+  height: number;
+  alt: string;
+  /** Lines built only from EXIF data present in the file. */
+  exif: string[];
+}
+
+export interface BookAlbum {
+  slug: string;
+  title: string;
+  cover: BookPhoto;
+  photos: BookPhoto[];
+}
+
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+async function readExif(globKey: string): Promise<string[]> {
+  try {
+    const x = await exifr.parse(path.join(process.cwd(), globKey), {
+      pick: ['Make', 'Model', 'LensModel', 'FNumber', 'ExposureTime', 'ISO', 'FocalLength', 'DateTimeOriginal'],
+      reviveValues: false, // keep the camera's own date string — no timezone guessing
+    });
+    if (!x) return [];
+    const lines: string[] = [];
+    const make = String(x.Make ?? '').trim();
+    const model = String(x.Model ?? '').trim();
+    const camera = model ? (model.toLowerCase().startsWith(make.toLowerCase()) ? model : `${make} ${model}`.trim()) : '';
+    if (camera) lines.push(camera);
+    if (x.LensModel) lines.push(String(x.LensModel).trim());
+    const exp: string[] = [];
+    if (x.FocalLength) exp.push(`${Math.round(Number(x.FocalLength))}mm`);
+    if (x.FNumber) exp.push(`f/${+Number(x.FNumber).toFixed(1)}`);
+    if (x.ExposureTime) {
+      const t = Number(x.ExposureTime);
+      exp.push(t >= 1 ? `${t}s` : `1/${Math.round(1 / t)}s`);
+    }
+    if (x.ISO) exp.push(`ISO ${x.ISO}`);
+    if (exp.length) lines.push(exp.join(' · '));
+    const m = /^(\d{4}):(\d{2}):(\d{2})/.exec(String(x.DateTimeOriginal ?? ''));
+    if (m) lines.push(`${MONTHS[+m[2] - 1]} ${+m[3]}, ${m[1]}`);
+    return lines;
+  } catch {
+    return [];
+  }
+}
+
+async function toPhoto(key: string, alt: string): Promise<BookPhoto> {
+  const meta = albumFiles[key].default;
+  const [page, full, tiny, exif] = await Promise.all([
+    getImage({ src: meta, width: Math.min(meta.width, 1400), format: 'webp', quality: 80 }),
+    getImage({ src: meta, width: Math.min(meta.width, 2400), format: 'webp', quality: 82 }),
+    getImage({ src: meta, width: 48, format: 'webp', quality: 50 }),
+    readExif(key),
+  ]);
+  return { src: page.src, full: full.src, tiny: tiny.src, width: meta.width, height: meta.height, alt, exif };
+}
+
+let cache: Promise<BookAlbum[]> | null = null;
+export function getAlbums(): Promise<BookAlbum[]> {
+  if (import.meta.env.DEV) cache = null; // pick up newly dropped photos while developing
+  cache ??= getCollection('albums').then(async (entries) => {
+    const sorted = entries.sort((a, b) => a.data.order - b.data.order || a.id.localeCompare(b.id));
+    const books = await Promise.all(
+      sorted.map(async (entry) => {
+        const prefix = `/src/assets/albums/${entry.id}/`;
+        const keys = Object.keys(albumFiles).filter((k) => k.startsWith(prefix)).sort(byName);
+        if (!keys.length) return null; // folder still empty → album not shown
+        const title = entry.data.title;
+        const coverKey = (entry.data.cover && keys.find((k) => path.posix.basename(k) === entry.data.cover)) || keys[0];
+        const pageKeys = keys.filter((k) => k !== coverKey || keys.length === 1);
+        const [cover, ...photos] = await Promise.all([
+          toPhoto(coverKey, `${title} — cover`),
+          ...pageKeys.map((k, i) => toPhoto(k, `${title} — photo ${i + 1} of ${pageKeys.length}`)),
+        ]);
+        return { slug: entry.id, title, cover, photos } satisfies BookAlbum;
+      }),
+    );
+    return books.filter((b): b is BookAlbum => b !== null);
+  });
+  return cache;
+}

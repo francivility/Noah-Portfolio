@@ -1,0 +1,203 @@
+---
+/**
+ * Atmospheric botanical footer: layered rolling hills with parallax, glowing fireflies,
+ * a large 5-leaf clover watermark, brand + navigation. Optional photo backdrop:
+ * src/assets/backdrops/footer.*
+ */
+import { Image } from 'astro:assets';
+import CloverMark from './CloverMark.astro';
+import { getBackdrop } from '../lib/media';
+import { nav, site } from '../data/site';
+
+const footerPhoto = getBackdrop('footer');
+
+// Noah's own words, exactly as provided by the client.
+const signature = {
+  text: 'Every shutter click is a translation of a feeling that ran out of words.',
+  author: 'Noah Hagad',
+};
+const year = new Date().getFullYear();
+
+function hill(base: number, amp: number, phase: number, freq: number) {
+  const W = 1600;
+  const pts: string[] = [];
+  for (let x = 0; x <= W; x += 40) {
+    const y = base - Math.sin((x / W) * Math.PI * freq + phase) * amp - Math.sin((x / W) * Math.PI * freq * 2.3 + phase * 1.7) * amp * 0.25;
+    pts.push(`${x} ${y.toFixed(1)}`);
+  }
+  return `M0 600 L${pts.join(' L')} L${W} 600 Z`;
+}
+const hills = [hill(250, 60, 0.6, 1.4), hill(330, 52, 2.1, 1.9), hill(420, 46, 4.0, 1.6), hill(510, 38, 1.2, 2.2)];
+
+// deterministic fireflies
+let seed = 9;
+const rnd = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
+const flies = Array.from({ length: 22 }, () => ({
+  x: (rnd() * 100).toFixed(1),
+  y: (20 + rnd() * 70).toFixed(1),
+  s: (2 + rnd() * 3).toFixed(1),
+  d: (6 + rnd() * 8).toFixed(1),
+  delay: (-rnd() * 10).toFixed(1),
+}));
+---
+
+<footer class="site-footer grain relative isolate overflow-hidden" data-parallax-root>
+  <div class="pointer-events-none absolute inset-0 -z-10" aria-hidden="true">
+    {
+      footerPhoto ? (
+        <>
+          <Image src={footerPhoto} alt="" widths={[960, 1600, 2400]} sizes="100vw" class="h-full w-full object-cover" />
+          <div class="absolute inset-0 bg-gradient-to-b from-[var(--bg)] via-[color-mix(in_oklab,var(--bg)_40%,transparent)] to-[color-mix(in_oklab,var(--bg)_70%,transparent)]" />
+        </>
+      ) : (
+        <>
+          <div class="absolute inset-0 bg-gradient-to-b from-[var(--bg)] to-[var(--sky-bottom)]" />
+          <div class="absolute top-[18%] left-[70%] size-[36vw] max-w-[480px] -translate-x-1/2 rounded-full bg-[var(--clay)] opacity-[0.12] blur-[90px]" />
+          <svg class="absolute inset-x-0 bottom-0 h-full w-full" viewBox="0 0 1600 600" preserveAspectRatio="xMidYMax slice">
+            {hills.map((d, i) => (
+              <g data-parallax={(0.03 + i * 0.04).toFixed(2)}>
+                <path d={d} fill={`var(--hill-${i + 1})`} />
+              </g>
+            ))}
+          </svg>
+        </>
+      )
+    }
+    {flies.map((f) => <span class="firefly" style={`left:${f.x}%;top:${f.y}%;--s:${f.s}px;--d:${f.d}s;animation-delay:${f.delay}s`} />)}
+  </div>
+
+  <!-- clover watermark -->
+  <CloverMark
+    size="clamp(220px, 34vw, 460px)"
+    variant="outline"
+    strokeWidth={1}
+    class="clover-watermark pointer-events-none absolute -right-16 -bottom-24 text-[var(--slate)] opacity-[0.12]"
+  />
+
+  <div class="relative mx-auto max-w-6xl px-4 pt-28 pb-10 sm:pt-36">
+    <div class="flex flex-col items-center text-center">
+      <CloverMark size={64} class="footer-clover" />
+      <p class="mt-6 text-2xl font-semibold tracking-tight sm:text-3xl">{site.name}</p>
+      <p class="mt-3 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-sm">
+        <a href={`mailto:${site.email}`} class="hl-mint hover:underline">{site.email}</a>
+        <span class="text-ink-mute" aria-hidden="true">·</span>
+        <span class="text-ink-soft">{site.location}</span>
+      </p>
+
+      <nav aria-label="Footer" class="mt-10 flex flex-wrap justify-center gap-2">
+        {nav.map((n) => <a class="footer-link" href={n.href} data-press>{n.label}</a>)}
+      </nav>
+    </div>
+
+    <!-- Noah's signature quote — the last thing before the footer closes -->
+    <figure class="signature mx-auto mt-20 max-w-4xl text-center sm:mt-28" data-reveal>
+      <div class="signature-ornament" aria-hidden="true">
+        <span></span><CloverMark size={26} /><span></span>
+      </div>
+      <blockquote class="mt-8">
+        <p class="signature-text">“{signature.text}”</p>
+      </blockquote>
+      <figcaption class="mt-7 text-sm tracking-[0.3em] uppercase">
+        <span class="hl-warm font-semibold">— {signature.author}</span>
+      </figcaption>
+    </figure>
+
+    <div class="mt-16 flex flex-col items-center justify-between gap-4 border-t border-[var(--line)] pt-6 text-xs text-ink-mute sm:flex-row">
+      <p>© {year} {site.name}</p>
+      <a href="#top" data-back-to-top class="flex items-center gap-2 hover:text-ink" data-press>
+        Back to top
+        <svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"></path></svg>
+      </a>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    min-height: 520px;
+  }
+  .signature-ornament {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+  }
+  .signature-ornament span {
+    height: 1px;
+    width: clamp(3rem, 14vw, 9rem);
+    background: linear-gradient(90deg, transparent, color-mix(in oklab, var(--slate) 70%, transparent));
+  }
+  .signature-ornament span:last-child {
+    transform: scaleX(-1);
+  }
+  .signature-text {
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: clamp(1.9rem, 5.6vw, 4rem);
+    line-height: 1.12;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+    color: var(--ink);
+    text-shadow: 0 10px 40px color-mix(in oklab, var(--bg) 80%, transparent);
+  }
+  .footer-clover {
+    filter: drop-shadow(0 0 16px color-mix(in oklab, var(--slate) 45%, transparent));
+    animation: clover-breathe 6s ease-in-out infinite;
+  }
+  @keyframes clover-breathe {
+    50% {
+      transform: rotate(36deg) scale(1.06);
+    }
+  }
+  .clover-watermark {
+    animation: spin-slow 120s linear infinite;
+  }
+  .footer-link {
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--glass);
+    padding: 0.55rem 1.15rem;
+    font-size: 0.875rem;
+    color: var(--ink-soft);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+  }
+  .footer-link:hover {
+    color: var(--ink);
+    border-color: color-mix(in oklab, var(--mint) 50%, transparent);
+  }
+  .firefly {
+    position: absolute;
+    width: var(--s);
+    height: var(--s);
+    border-radius: 999px;
+    background: #f1ece3;
+    box-shadow:
+      0 0 8px 2px rgb(214 226 236 / 0.7),
+      0 0 22px 6px rgb(157 178 199 / 0.22);
+    animation: firefly var(--d) ease-in-out infinite;
+    opacity: 0;
+  }
+  :global([data-theme='light']) .firefly {
+    background: #8ea5bb;
+    box-shadow: 0 0 8px 2px rgb(77 102 128 / 0.3);
+  }
+  @keyframes firefly {
+    0%,
+    100% {
+      opacity: 0;
+      transform: translate3d(0, 0, 0);
+    }
+    20% {
+      opacity: 0.9;
+    }
+    50% {
+      opacity: 0.4;
+      transform: translate3d(18px, -24px, 0);
+    }
+    80% {
+      opacity: 0.85;
+      transform: translate3d(-10px, -40px, 0);
+    }
+  }
+</style>

@@ -1,0 +1,91 @@
+---
+import CloverMark from './CloverMark.astro';
+import ContactForm from './ContactForm.astro';
+import OrnateFrame from './OrnateFrame.astro';
+import { site } from '../data/site';
+import CornerTufts from './CornerTufts.astro';
+---
+
+<section id="contact" class="relative px-4 py-24 sm:py-32">
+  <div class="pointer-events-none absolute inset-0 -z-10 overflow-hidden" aria-hidden="true">
+    <div class="absolute top-1/4 right-[5%] h-[50%] w-[45%] rounded-full bg-[var(--teal)] opacity-[0.07] blur-[120px]"></div>
+  </div>
+
+  <div class="mx-auto grid max-w-6xl gap-12 lg:grid-cols-12 lg:items-center">
+    <div class="lg:col-span-5" data-reveal>
+      <p class="eyebrow glass"><CloverMark size={14} variant="outline" class="text-mint" />Contact</p>
+      <h2 class="section-title mt-6">Get in <span class="hl-warm">Touch</span></h2>
+      <ul class="mt-10 space-y-3 text-base">
+        <li>
+          <a href={`mailto:${site.email}`} class="info-row" data-press>
+            <span class="info-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v12H3zM3 7l9 6 9-6"></path></svg></span>
+            <span><span class="block text-xs tracking-[0.18em] text-ink-mute uppercase">Email</span>{site.email}</span>
+          </a>
+        </li>
+        <li>
+          <a href={site.phoneHref} class="info-row" data-press>
+            <span class="info-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"></path></svg></span>
+            <span><span class="block text-xs tracking-[0.18em] text-ink-mute uppercase">Phone</span>{site.phone}</span>
+          </a>
+        </li>
+        <li>
+          <span class="info-row">
+            <span class="info-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21Zm0-9a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z"></path></svg></span>
+            <span><span class="block text-xs tracking-[0.18em] text-ink-mute uppercase">Location</span>{site.location}</span>
+          </span>
+        </li>
+      </ul>
+    </div>
+
+    <div class="lg:col-span-7" data-reveal style="--reveal-delay:.1s">
+      <OrnateFrame radius="32px" inset="8px">
+        <ContactForm />
+      </OrnateFrame>
+    </div>
+  </div>
+  <CornerTufts />
+</section>
+
+<style>
+  .info-row {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    border-radius: 20px;
+    padding: 0.85rem 1rem;
+    border: 1px solid var(--line);
+    background: var(--glass);
+    word-break: break-all;
+  }
+  a.info-row:hover {
+    border-color: color-mix(in oklab, var(--accent) 50%, transparent);
+  }
+  li:nth-child(1) .info-row {
+    --accent: var(--slate);
+  }
+  li:nth-child(2) .info-row {
+    --accent: var(--clay);
+  }
+  li:nth-child(3) .info-row {
+    --accent: var(--teal);
+  }
+  .info-ico {
+    display: grid;
+    place-items: center;
+    width: 2.6rem;
+    height: 2.6rem;
+    flex-shrink: 0;
+    border-radius: 14px;
+    background: color-mix(in oklab, var(--accent) 12%, transparent);
+    border: 1px solid color-mix(in oklab, var(--accent) 35%, transparent);
+  }
+  .info-ico svg {
+    width: 1.15rem;
+    height: 1.15rem;
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+</style>

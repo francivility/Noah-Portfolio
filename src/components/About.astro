@@ -1,0 +1,549 @@
+---
+/**
+ * About / Resume — every word comes verbatim from src/data/site.ts (the resume).
+ * Design: sticky, viewport-fitted portrait card (name only) on the left; on the right, glass cards,
+ * a scroll-animated experience timeline, skill chips and highlight tiles.
+ */
+import { Image } from 'astro:assets';
+import CloverMark from './CloverMark.astro';
+import OrnateFrame from './OrnateFrame.astro';
+import { getPortrait } from '../lib/media';
+import { education, experience, languages, site, skills, summary, volunteer } from '../data/site';
+
+const portrait = getPortrait();
+// accent rotation for skill chips — slate, clay, lavender, teal, sage (no gold)
+const ACCENTS = ['var(--slate)', 'var(--clay)', 'var(--lavender)', 'var(--teal)', 'var(--sage)', 'var(--clay)'];
+const icons = {
+  pinSmall: 'M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21Z',
+  cal: 'M5 6h14v14H5zM5 10h14M9 3v4m6-4v4',
+  org: 'M4 21V8l8-5 8 5v13M9 21v-6h6v6',
+  cap: 'M2 9l10-5 10 5-10 5zM6 11v5c3 2 9 2 12 0v-5',
+};
+---
+
+<section id="about" class="relative px-4 py-24 sm:py-32">
+  <div class="pointer-events-none absolute inset-0 -z-10 overflow-hidden" aria-hidden="true">
+    <div class="absolute top-[10%] -left-[10%] h-[40%] w-[50%] rounded-full bg-[var(--lavender)] opacity-[0.07] blur-[120px]"></div>
+    <div class="absolute right-[-10%] bottom-[10%] h-[40%] w-[45%] rounded-full bg-[var(--clay)] opacity-[0.05] blur-[120px]"></div>
+  </div>
+
+  <div class="mx-auto grid max-w-6xl gap-12 lg:grid-cols-[minmax(0,4.2fr)_minmax(0,7.8fr)] lg:gap-14">
+    <!-- ============ Left: portrait card (sticky) ============ -->
+    <!--
+      Portrait card: only the name inside the clover-cornered frame.
+      On desktop it is sticky AND sized from the viewport height (see .portrait-arch), so the
+      whole card always fits on screen — it can never be clipped while you scroll.
+    -->
+    <aside class="lg:sticky lg:top-24 lg:self-start" data-reveal>
+      <OrnateFrame class="portrait-card glass mx-auto w-full max-w-[400px] p-3.5 lg:w-fit lg:max-w-full" radius="34px" inset="9px">
+        <div class="portrait-arch relative overflow-hidden">
+          {
+            portrait && (
+              <Image
+                src={portrait}
+                alt={`Portrait of ${site.name}`}
+                widths={[400, 600, 800, 1100]}
+                sizes="(min-width: 1024px) 360px, 88vw"
+                class="h-full w-full object-cover"
+                style="object-position: 50% 26%;"
+              />
+            )
+          }
+          <span class="portrait-glow" aria-hidden="true"></span>
+        </div>
+        <h2 class="portrait-name">{site.name}</h2>
+      </OrnateFrame>
+    </aside>
+
+    <!-- ============ Right: resume ============ -->
+    <div class="min-w-0 space-y-20">
+      <header data-reveal>
+        <p class="eyebrow glass"><CloverMark size={14} variant="outline" class="text-mint" />About</p>
+      </header>
+
+      <!-- Summary -->
+      <section id="r-summary" class="scroll-mt-28" aria-labelledby="h-summary">
+        <h3 id="h-summary" class="res-label" data-reveal><span>01</span>Professional Summary</h3>
+        <div class="summary-card res-card mt-6 rounded-[28px] p-7 sm:p-10" data-reveal>
+          <p class="text-lg leading-[1.85] font-medium text-ink sm:text-[1.22rem]">{summary}</p>
+        </div>
+      </section>
+
+      <!-- Skills -->
+      <section id="r-skills" class="scroll-mt-28" aria-labelledby="h-skills">
+        <h3 id="h-skills" class="res-label" data-reveal><span>02</span>Skills</h3>
+        <ul class="mt-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+          {
+            skills.map((s, i) => (
+              <li class="skill res-card" data-reveal style={`--reveal-delay:${i * 0.06}s;--accent:${ACCENTS[i % ACCENTS.length]}`}>
+                <CloverMark size={22} variant="outline" strokeWidth={1.4} class="skill-ico" />
+                <span>{s}</span>
+              </li>
+            ))
+          }
+        </ul>
+      </section>
+
+      <!-- Experience timeline -->
+      <section id="r-experience" class="scroll-mt-28" aria-labelledby="h-exp">
+        <h3 id="h-exp" class="res-label" data-reveal><span>03</span>Experience</h3>
+        <ol class="timeline mt-8" data-timeline>
+          <span class="timeline-track" aria-hidden="true"><span class="timeline-fill"></span></span>
+          {
+            experience.map((x) => (
+              <li class="tl-item" data-reveal>
+                <span class="tl-node" aria-hidden="true">
+                  <CloverMark size={18} variant="outline" strokeWidth={1.5} />
+                </span>
+                <article class="tl-card res-card">
+                  <p class="date-pill">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d={icons.cal} />
+                    </svg>
+                    {x.date}
+                  </p>
+                  <h4 class="mt-4 text-xl font-semibold tracking-tight sm:text-2xl">{x.role}</h4>
+                  <p class="mt-1 text-lg font-medium text-ink-soft">{x.org}</p>
+                  <div class="mt-4 flex flex-wrap gap-2">
+                    <span class="meta-chip">
+                      <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d={icons.org} />
+                      </svg>
+                      {x.employer}
+                    </span>
+                    <span class="meta-chip">
+                      <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d={icons.pinSmall} />
+                      </svg>
+                      {x.place}
+                    </span>
+                  </div>
+                  <ul class="res-bullets mt-6 space-y-3">
+                    {x.points.map((p) => (
+                      <li>{p}</li>
+                    ))}
+                  </ul>
+                </article>
+              </li>
+            ))
+          }
+        </ol>
+      </section>
+
+      <!-- Education -->
+      <section id="r-education" class="scroll-mt-28" aria-labelledby="h-edu">
+        <h3 id="h-edu" class="res-label" data-reveal><span>04</span>Education</h3>
+        <div class="mt-6 space-y-6">
+          {
+            education.map((e) => (
+              <article class="edu-card res-card" data-reveal>
+                <div class="flex flex-wrap items-start justify-between gap-4">
+                  <div class="flex items-start gap-4">
+                    <span class="edu-icon" aria-hidden="true">
+                      <svg viewBox="0 0 24 24">
+                        <path d={icons.cap} />
+                      </svg>
+                    </span>
+                    <div>
+                      <h4 class="text-xl font-semibold tracking-tight sm:text-2xl">{e.degree}</h4>
+                      <p class="mt-1 text-lg font-medium text-ink-soft">{e.school}</p>
+                    </div>
+                  </div>
+                  <p class="date-pill">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d={icons.cal} />
+                    </svg>
+                    {e.date}
+                  </p>
+                </div>
+                <div class="mt-4">
+                  <span class="meta-chip">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d={icons.pinSmall} />
+                    </svg>
+                    {e.place}
+                  </span>
+                </div>
+                <ul class:list={['mt-6 grid gap-3', e.points.length > 3 && 'md:grid-cols-2']}>
+                  {e.points.map((p) => (
+                    <li class="highlight-tile">
+                      <CloverMark size={16} variant="outline" strokeWidth={1.4} class="tile-ico mt-1 shrink-0" />
+                      <span>{p}</span>
+                    </li>
+                  ))}
+                </ul>
+              </article>
+            ))
+          }
+        </div>
+      </section>
+
+      <!-- Languages -->
+      <section id="r-languages" class="scroll-mt-28" aria-labelledby="h-lang">
+        <h3 id="h-lang" class="res-label" data-reveal><span>05</span>Languages</h3>
+        <dl class="mt-6 grid gap-4 sm:grid-cols-2">
+          {
+            languages.map((l, i) => (
+              <div class="lang-card res-card" data-reveal style={`--reveal-delay:${i * 0.08}s;--accent:${i ? 'var(--teal)' : 'var(--slate)'}`}>
+                <dt class="text-2xl font-semibold tracking-tight">{l.name}</dt>
+                <dd class="lang-pill">{l.level}</dd>
+              </div>
+            ))
+          }
+        </dl>
+      </section>
+
+      <!-- Volunteer -->
+      <section id="r-volunteer" class="scroll-mt-28" aria-labelledby="h-vol">
+        <h3 id="h-vol" class="res-label" data-reveal><span>06</span>Volunteer Experience</h3>
+        <ul class="mt-6 space-y-3">
+          {
+            volunteer.map((v) => (
+              <li class="highlight-tile vol-tile res-card !p-6 text-lg" data-reveal>
+                <CloverMark size={20} variant="outline" strokeWidth={1.4} class="tile-ico mt-1 shrink-0" />
+                <span>{v}</span>
+              </li>
+            ))
+          }
+        </ul>
+      </section>
+    </div>
+  </div>
+</section>
+
+<style>
+  /* portrait card — name only, never clipped */
+  .portrait-arch {
+    aspect-ratio: 4 / 5;
+    width: 100%;
+    border-radius: 999px 999px 22px 22px;
+  }
+  @media (min-width: 1024px) {
+    /* height-driven: the whole sticky card (photo + frame padding + name) fits in the viewport */
+    .portrait-arch {
+      width: auto;
+      height: min(28rem, calc(100svh - 15rem));
+      min-height: 14rem;
+    }
+  }
+  .portrait-glow {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, transparent 60%, color-mix(in oklab, var(--bg) 45%, transparent));
+    pointer-events: none;
+  }
+  .portrait-name {
+    padding: 1.35rem 1rem 1.1rem;
+    text-align: center;
+    font-size: 1.45rem;
+    line-height: 1.2;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+  @media (min-width: 1024px) {
+    .portrait-name {
+      max-width: 22rem;
+      margin-inline: auto;
+    }
+  }
+  .meta-chip svg,
+  .date-pill svg {
+    width: 1rem;
+    height: 1rem;
+    flex-shrink: 0;
+    fill: none;
+    stroke: var(--mint);
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  /* ---------- layered surfaces that pop off the page (no glass wash, no gold) ---------- */
+  .res-card {
+    background: linear-gradient(165deg, var(--surface-2) 0%, var(--surface) 100%);
+    border: 1px solid var(--line);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.06),
+      0 1px 0 rgb(0 0 0 / 0.25),
+      0 22px 44px -26px rgb(0 0 0 / 0.6);
+    transition:
+      transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1),
+      border-color 0.3s ease,
+      box-shadow 0.3s ease;
+  }
+  :global([data-theme='light']) .res-card {
+    box-shadow:
+      inset 0 1px 0 #fff,
+      0 1px 2px rgb(60 50 40 / 0.06),
+      0 18px 40px -24px rgb(60 50 40 / 0.25);
+  }
+
+  /* labels */
+  .res-label {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: var(--ink);
+  }
+  .res-label span {
+    display: grid;
+    place-items: center;
+    width: 2.1rem;
+    height: 2.1rem;
+    border-radius: 999px;
+    background: color-mix(in oklab, var(--slate) 14%, transparent);
+    border: 1px solid color-mix(in oklab, var(--slate) 50%, transparent);
+    color: var(--slate);
+    font-family: ui-monospace, monospace;
+    letter-spacing: 0;
+    font-size: 0.72rem;
+  }
+  .res-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, color-mix(in oklab, var(--slate) 40%, transparent), transparent);
+  }
+
+  /* summary — slate-teal accent bar */
+  .summary-card {
+    position: relative;
+    overflow: hidden;
+  }
+  .summary-card::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 14%;
+    bottom: 14%;
+    width: 3px;
+    border-radius: 3px;
+    background: linear-gradient(180deg, var(--teal), var(--slate));
+  }
+
+  /* skills — each chip carries its own accent */
+  .skill {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    border-radius: 18px;
+    padding: 1rem 1.15rem;
+    font-weight: 600;
+    font-size: 1rem;
+    color: var(--ink);
+    border-color: color-mix(in oklab, var(--accent) 28%, var(--line));
+  }
+  .skill :global(.skill-ico) {
+    color: var(--accent);
+    flex-shrink: 0;
+  }
+  .skill:hover {
+    transform: translateY(-3px);
+    border-color: color-mix(in oklab, var(--accent) 60%, transparent);
+  }
+
+  /* timeline — slate → clay progress, terracotta nodes */
+  .timeline {
+    position: relative;
+    display: grid;
+    gap: 2rem;
+    padding-left: 2.6rem;
+  }
+  .timeline-track {
+    position: absolute;
+    left: 0.95rem;
+    top: 0.5rem;
+    bottom: 0.5rem;
+    width: 2px;
+    background: var(--line);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .timeline-fill {
+    position: absolute;
+    inset: 0;
+    transform-origin: top;
+    transform: scaleY(var(--tl-progress, 0));
+    background: linear-gradient(180deg, var(--slate), var(--lavender) 55%, var(--clay));
+  }
+  .tl-item {
+    position: relative;
+  }
+  .tl-node {
+    position: absolute;
+    left: -2.6rem;
+    top: 1.5rem;
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 999px;
+    color: var(--clay);
+    background: var(--surface);
+    border: 1px solid color-mix(in oklab, var(--clay) 55%, transparent);
+    box-shadow: 0 0 0 4px color-mix(in oklab, var(--clay) 10%, transparent);
+  }
+  .tl-card {
+    border-radius: 26px;
+    padding: 1.6rem;
+  }
+  @media (min-width: 640px) {
+    .tl-card {
+      padding: 2.1rem;
+    }
+  }
+  .tl-card:hover {
+    transform: translateX(4px);
+    border-color: color-mix(in oklab, var(--clay) 40%, var(--line));
+  }
+  /* terracotta date badge */
+  .date-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    border-radius: 999px;
+    padding: 0.4rem 0.85rem;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--clay);
+    background: color-mix(in oklab, var(--clay) 12%, transparent);
+    border: 1px solid color-mix(in oklab, var(--clay) 35%, transparent);
+  }
+  .date-pill svg {
+    stroke: var(--clay) !important;
+  }
+  /* slate meta chips */
+  .meta-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    border-radius: 999px;
+    padding: 0.4rem 0.85rem;
+    font-size: 0.85rem;
+    color: var(--ink-soft);
+    background: color-mix(in oklab, var(--slate) 8%, transparent);
+    border: 1px solid color-mix(in oklab, var(--slate) 28%, transparent);
+  }
+  .meta-chip svg {
+    stroke: var(--slate) !important;
+  }
+  /* teal bullets */
+  .res-bullets > li {
+    position: relative;
+    padding-left: 1.6rem;
+    font-size: 1.03rem;
+    line-height: 1.75;
+    color: color-mix(in oklab, var(--ink) 92%, transparent);
+  }
+  .res-bullets > li::before {
+    content: '';
+    position: absolute;
+    left: 0.15rem;
+    top: 0.68em;
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 999px;
+    background: var(--teal);
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--teal) 18%, transparent);
+  }
+
+  /* education — lavender-mist accents */
+  .edu-card {
+    border-radius: 28px;
+    padding: 1.6rem;
+  }
+  @media (min-width: 640px) {
+    .edu-card {
+      padding: 2.2rem;
+    }
+  }
+  .edu-icon {
+    display: grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    flex-shrink: 0;
+    border-radius: 16px;
+    background: color-mix(in oklab, var(--lavender) 14%, transparent);
+    border: 1px solid color-mix(in oklab, var(--lavender) 40%, transparent);
+  }
+  .edu-icon svg {
+    width: 1.4rem;
+    height: 1.4rem;
+    fill: none;
+    stroke: var(--lavender);
+    stroke-width: 1.6;
+    stroke-linejoin: round;
+  }
+  .highlight-tile {
+    display: flex;
+    gap: 0.75rem;
+    border-radius: 18px;
+    padding: 1rem 1.1rem;
+    font-size: 0.98rem;
+    line-height: 1.6;
+    color: var(--ink);
+    background: color-mix(in oklab, var(--lavender) 7%, transparent);
+    border: 1px solid color-mix(in oklab, var(--lavender) 22%, transparent);
+    transition: border-color 0.3s;
+  }
+  .highlight-tile :global(.tile-ico) {
+    color: var(--lavender);
+  }
+  .highlight-tile:hover {
+    border-color: color-mix(in oklab, var(--lavender) 55%, transparent);
+  }
+  /* volunteer — terracotta */
+  .vol-tile {
+    background: linear-gradient(165deg, var(--surface-2), var(--surface));
+    border-color: color-mix(in oklab, var(--clay) 30%, var(--line));
+  }
+  .vol-tile :global(.tile-ico) {
+    color: var(--clay);
+  }
+
+  /* languages */
+  .lang-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    border-radius: 24px;
+    padding: 1.6rem 1.8rem;
+    border-color: color-mix(in oklab, var(--accent) 30%, var(--line));
+  }
+  .lang-pill {
+    border-radius: 999px;
+    padding: 0.4rem 0.9rem;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--accent);
+    background: color-mix(in oklab, var(--accent) 12%, transparent);
+    border: 1px solid color-mix(in oklab, var(--accent) 35%, transparent);
+  }
+</style>
+
+<script>
+  // Timeline progress line fills as the experience section scrolls by
+  function setup() {
+    const timeline = document.querySelector<HTMLElement>("[data-timeline]");
+    if (!timeline) return;
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      const r = timeline.getBoundingClientRect();
+      const p = Math.min(1, Math.max(0, (innerHeight * 0.6 - r.top) / r.height));
+      timeline.style.setProperty("--tl-progress", p.toFixed(3));
+    };
+    const onScroll = () => (raf ||= requestAnimationFrame(update));
+    update();
+    addEventListener("scroll", onScroll, { passive: true });
+    document.addEventListener("astro:before-swap", () => removeEventListener("scroll", onScroll), { once: true });
+  }
+  document.addEventListener("astro:page-load", setup);
+</script>

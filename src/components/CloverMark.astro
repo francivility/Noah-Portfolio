@@ -1,0 +1,59 @@
+---
+/**
+ * Bespoke minimalist 5-leaf clover mark.
+ * variant="solid"   → filled leaves (logo)
+ * variant="outline" → thin-line botanical geometry (decorative / large marks)
+ */
+import { leafPath, veinPath, LEAF_COUNT } from '../lib/clover';
+
+interface Props {
+  size?: number | string;
+  variant?: 'solid' | 'outline';
+  class?: string;
+  title?: string;
+  strokeWidth?: number;
+}
+const { size = 28, variant = 'solid', class: className = '', title, strokeWidth = 1.2 } = Astro.props;
+const leaf = leafPath(44);
+const vein = veinPath(44);
+const angles = Array.from({ length: LEAF_COUNT }, (_, i) => (360 / LEAF_COUNT) * i);
+const gradId = `clover-g-${Math.random().toString(36).slice(2, 8)}`;
+---
+
+<svg
+  viewBox="-50 -50 100 100"
+  width={typeof size === 'number' ? size : undefined}
+  height={typeof size === 'number' ? size : undefined}
+  style={typeof size === 'string' ? `width:${size};height:${size}` : undefined}
+  class={className}
+  role={title ? 'img' : undefined}
+  aria-hidden={title ? undefined : 'true'}
+  aria-label={title}
+  fill="none"
+>
+  {title && <title>{title}</title>}
+  <defs>
+    <linearGradient id={gradId} x1="0" y1="-1" x2="0" y2="1" gradientUnits="objectBoundingBox">
+      <stop offset="0" stop-color="var(--clover-a)" />
+      <stop offset="1" stop-color="var(--clover-b)" />
+    </linearGradient>
+  </defs>
+  {
+    angles.map((a) => (
+      <g transform={`rotate(${a})`}>
+        {variant === 'solid' ? (
+          <>
+            <path d={leaf} fill={`url(#${gradId})`} />
+            <path d={vein} stroke="var(--clover-vein)" stroke-width="1.4" stroke-linecap="round" />
+          </>
+        ) : (
+          <>
+            <path d={leaf} stroke="currentColor" stroke-width={strokeWidth} vector-effect="non-scaling-stroke" />
+            <path d={vein} stroke="currentColor" stroke-width={strokeWidth * 0.6} vector-effect="non-scaling-stroke" opacity="0.6" />
+          </>
+        )}
+      </g>
+    ))
+  }
+  <circle r={variant === 'solid' ? 3.2 : 2.4} fill={variant === 'solid' ? 'var(--clover-core)' : 'currentColor'} />
+</svg>

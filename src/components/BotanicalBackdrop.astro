@@ -1,0 +1,178 @@
+---
+/**
+ * Full-bleed misty forest backdrop.
+ * - Default: procedural, theme-aware SVG layers (far ridge → three tree lines → fog banks → god rays)
+ *   with scroll parallax. Zero network requests, crisp at any size.
+ * - If `photo` is passed (e.g. src/assets/backdrops/hero.jpg) it is used instead, with fog + grade overlays.
+ */
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+
+interface Props {
+  photo?: ImageMetadata | null;
+  class?: string;
+}
+const { photo, class: className = '' } = Astro.props;
+
+// Seeded RNG so the forest is identical on every build.
+function rng(seed: number) {
+  return () => {
+    seed = (seed * 16807) % 2147483647;
+    return (seed - 1) / 2147483646;
+  };
+}
+const W = 1600;
+const H = 900;
+
+function treeline(seed: number, base: number, minH: number, maxH: number, spacing: number) {
+  const r = rng(seed);
+  let d = `M0 ${H} L0 ${base} `;
+  let x = -20;
+  while (x < W + 40) {
+    // A pine: short trunk, then stacked drooping branch tiers narrowing to a sharp tip.
+    const h = minH + r() * (maxH - minH);
+    const w = h * (0.4 + r() * 0.16);
+    const tiers = 6 + Math.floor(r() * 4);
+    const trunk = h * 0.06;
+    const tierH = (h - trunk) / (tiers + 0.6);
+    const left: Array<[number, number]> = [
+      [x - w * 0.035, base],
+      [x - w * 0.035, base - trunk],
+    ];
+    for (let t = 0; t < tiers; t++) {
+      const k = t / tiers;
+      const hw = (w / 2) * Math.pow(1 - k, 0.9) * (0.88 + r() * 0.24);
+      const yb = base - trunk - t * tierH;
+      left.push([x - hw, yb + tierH * 0.12]); // drooping branch tip
+      left.push([x - hw * 0.34, yb - tierH * 0.7]); // notch back toward the trunk
+    }
+    const right = left.map(([px, py]) => [2 * x - px, py] as [number, number]).reverse();
+    const pts = [...left, [x, base - h] as [number, number], ...right];
+    d += pts.map(([px, py]) => `L${px.toFixed(1)} ${py.toFixed(1)}`).join(' ') + ' ';
+    x += spacing * (0.55 + r() * 0.9);
+  }
+  d += `L${W} ${base} L${W} ${H} Z`;
+  return d;
+}
+
+function ridge(seed: number, base: number, amp: number) {
+  const r = rng(seed);
+  let d = `M0 ${H} L0 ${base} `;
+  const steps = 9;
+  let prevX = 0;
+  let prevY = base;
+  for (let i = 1; i <= steps; i++) {
+    const x = (W / steps) * i;
+    const y = base - amp * (0.3 + r() * 0.7);
+    const cx = (prevX + x) / 2;
+    d += `C${cx.toFixed(1)} ${prevY.toFixed(1)} ${cx.toFixed(1)} ${y.toFixed(1)} ${x.toFixed(1)} ${y.toFixed(1)} `;
+    prevX = x;
+    prevY = y;
+  }
+  return d + `L${W} ${H} Z`;
+}
+
+const layers = {
+  ridge: ridge(7, 520, 150),
+  far: treeline(11, 600, 70, 140, 26),
+  mid: treeline(23, 700, 120, 230, 48),
+  near: treeline(37, 880, 210, 380, 105),
+};
+---
+
+<div class:list={['backdrop pointer-events-none absolute inset-0 overflow-hidden', className]} aria-hidden="true">
+  {
+    photo ? (
+      <>
+        <div class="absolute inset-[-8%]" data-parallax="0.18">
+          <Image src={photo} alt="" widths={[960, 1600, 2400]} sizes="100vw" loading="eager" fetchpriority="high" class="h-full w-full object-cover" />
+        </div>
+        <div class="absolute inset-0 photo-grade" />
+      </>
+    ) : (
+      <>
+        <div class="absolute inset-0 sky" />
+        <div class="rays absolute -top-[20%] -left-[10%] h-[120%] w-[80%]" data-parallax="0.05" />
+        <svg class="absolute inset-x-0 bottom-0 h-full w-full" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMax slice">
+          <defs>
+            <linearGradient id="fogband" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="var(--fog-c)" stop-opacity="0" />
+              <stop offset="0.55" stop-color="var(--fog-c)" stop-opacity="0.85" />
+              <stop offset="1" stop-color="var(--fog-c)" stop-opacity="0" />
+            </linearGradient>
+          </defs>
+          <g data-parallax="0.04"><path d={layers.ridge} fill="var(--t-ridge)" /></g>
+          <g data-parallax="0.08"><path d={layers.far} fill="var(--t-far)" /></g>
+          <g data-parallax="0.1"><rect x="0" y="520" width={W} height="180" fill="url(#fogband)" class="fog-drift" /></g>
+          <g data-parallax="0.14"><path d={layers.mid} fill="var(--t-mid)" /></g>
+          <g data-parallax="0.16"><rect x="-100" y="610" width={W + 200} height="200" fill="url(#fogband)" class="fog-drift fog-drift--slow" opacity="0.8" /></g>
+          <g data-parallax="0.24"><path d={layers.near} fill="var(--t-near)" /></g>
+        </svg>
+      </>
+    )
+  }
+  <!-- bottom fade into the page -->
+  <div class="absolute inset-x-0 bottom-0 h-48 bg-gradient-to-b from-transparent to-[var(--bg)]"></div>
+</div>
+
+<style>
+  .backdrop {
+    --t-ridge: #262b2f;
+    --t-far: #1f2428;
+    --t-mid: #191c1f;
+    --t-near: #111315;
+    --fog-c: #5d6772;
+    --ray: rgb(220 226 232 / 0.12);
+    --sky-a: #181a1c;
+    --sky-b: #2a3138;
+    --sky-c: #141210;
+  }
+  :global([data-theme='light']) .backdrop {
+    --t-ridge: #e2e1da;
+    --t-far: #cdd3cf;
+    --t-mid: #b4c0ba;
+    --t-near: #93a49c;
+    --fog-c: #faf7f2;
+    --ray: rgb(255 250 240 / 0.6);
+    --sky-a: #fbf8f2;
+    --sky-b: #e5e8e6;
+    --sky-c: #f6f2eb;
+  }
+  .sky {
+    background:
+      radial-gradient(60% 50% at 28% 18%, var(--sky-b) 0%, transparent 70%),
+      radial-gradient(80% 60% at 70% 30%, color-mix(in oklab, var(--sky-b) 60%, transparent) 0%, transparent 70%),
+      linear-gradient(180deg, var(--sky-a) 0%, var(--sky-c) 100%);
+  }
+  .rays {
+    background: conic-gradient(
+      from 115deg at 0% 0%,
+      transparent 0deg,
+      var(--ray) 6deg,
+      transparent 11deg,
+      var(--ray) 16deg,
+      transparent 24deg,
+      var(--ray) 29deg,
+      transparent 37deg,
+      transparent 360deg
+    );
+    filter: blur(18px);
+    mix-blend-mode: screen;
+    animation: drift 18s ease-in-out infinite;
+  }
+  :global([data-theme='light']) .rays {
+    mix-blend-mode: soft-light;
+  }
+  .fog-drift {
+    animation: drift 26s ease-in-out infinite;
+  }
+  .fog-drift--slow {
+    animation-duration: 38s;
+    animation-direction: reverse;
+  }
+  .photo-grade {
+    background:
+      radial-gradient(70% 60% at 50% 40%, transparent 0%, color-mix(in oklab, var(--bg) 70%, transparent) 100%),
+      linear-gradient(180deg, color-mix(in oklab, var(--bg) 45%, transparent) 0%, transparent 40%, color-mix(in oklab, var(--bg) 60%, transparent) 100%);
+  }
+</style>

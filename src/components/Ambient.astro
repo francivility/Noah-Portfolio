@@ -1,0 +1,147 @@
+---
+/**
+ * Site-wide ambient atmosphere — one fixed, non-interactive layer behind every section:
+ * glowing firefly/spore particles + drifting 5-leaf-clover leaves.
+ * Only transform/opacity are animated (GPU-composited); fewer particles on phones;
+ * prefers-reduced-motion freezes everything (global rule in global.css).
+ */
+import { leafPath } from '../lib/clover';
+
+let seed = 21;
+const rnd = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
+
+const spores = Array.from({ length: 18 }, (_, i) => ({
+  x: (rnd() * 100).toFixed(1),
+  y: (rnd() * 100).toFixed(1),
+  s: (1.6 + rnd() * 2.8).toFixed(1),
+  d: (7 + rnd() * 9).toFixed(1),
+  delay: (-rnd() * 14).toFixed(1),
+  dx: ((rnd() - 0.5) * 60).toFixed(0),
+  dy: (-20 - rnd() * 60).toFixed(0),
+  phone: i < 9,
+}));
+
+const LEAF_COLORS = ['var(--sage)', 'var(--slate)', 'var(--clay)', 'var(--lavender)', 'var(--teal)'];
+const leaves = Array.from({ length: 9 }, (_, i) => ({
+  c: LEAF_COLORS[i % LEAF_COLORS.length],
+  top: (rnd() * 85).toFixed(1),
+  size: (12 + rnd() * 16).toFixed(0),
+  d: (26 + rnd() * 20).toFixed(1),
+  delay: (-rnd() * 40).toFixed(1),
+  fall: (12 + rnd() * 25).toFixed(0),
+  spin: (rnd() > 0.5 ? 1 : -1) * (300 + Math.round(rnd() * 360)),
+  o: (0.22 + rnd() * 0.3).toFixed(2),
+  phone: i < 5,
+}));
+const leaf = leafPath(10);
+---
+
+<div class="ambient" aria-hidden="true">
+  {
+    spores.map((p) => (
+      <span
+        class:list={['spore', !p.phone && 'desk-only']}
+        style={`left:${p.x}%;top:${p.y}%;--s:${p.s}px;--d:${p.d}s;--dx:${p.dx}px;--dy:${p.dy}px;animation-delay:${p.delay}s`}
+      />
+    ))
+  }
+  {
+    leaves.map((l) => (
+      <span
+        class:list={['drift', !l.phone && 'desk-only']}
+        style={`top:${l.top}%;--c:${l.c};--d:${l.d}s;--fall:${l.fall}vh;--spin:${l.spin}deg;--o:${l.o};animation-delay:${l.delay}s`}
+      >
+        <svg viewBox="-12 -11 24 13" width={l.size} height={l.size} class="drift-leaf">
+          <path d={leaf} />
+        </svg>
+      </span>
+    ))
+  }
+</div>
+
+<style>
+  .ambient {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    pointer-events: none;
+    contain: strict;
+  }
+  @media (max-width: 767px) {
+    .desk-only {
+      display: none;
+    }
+  }
+
+  /* glowing spores / fireflies */
+  .spore {
+    position: absolute;
+    width: var(--s);
+    height: var(--s);
+    border-radius: 999px;
+    background: #f1ece3;
+    box-shadow:
+      0 0 6px 1px rgb(214 226 236 / 0.7),
+      0 0 18px 5px rgb(157 178 199 / 0.22);
+    opacity: 0;
+    animation: spore var(--d) ease-in-out infinite;
+    will-change: transform, opacity;
+  }
+  :global([data-theme='light']) .spore {
+    background: #8ea5bb;
+    box-shadow: 0 0 8px 2px rgb(77 102 128 / 0.25);
+  }
+  @keyframes spore {
+    0%,
+    100% {
+      opacity: 0;
+      transform: translate3d(0, 0, 0);
+    }
+    25% {
+      opacity: 0.85;
+    }
+    55% {
+      opacity: 0.35;
+      transform: translate3d(calc(var(--dx) * 0.6), calc(var(--dy) * 0.5), 0);
+    }
+    80% {
+      opacity: 0.75;
+      transform: translate3d(var(--dx), var(--dy), 0);
+    }
+  }
+
+  /* drifting clover leaves: cross the screen on a breeze, tumbling */
+  .drift {
+    position: absolute;
+    left: 0;
+    animation: drift var(--d) linear infinite;
+    will-change: transform;
+  }
+  .drift-leaf {
+    display: block;
+    fill: var(--c);
+    opacity: var(--o);
+    animation: flutter 3.6s ease-in-out infinite alternate;
+    filter: drop-shadow(0 0 4px color-mix(in oklab, var(--c) 50%, transparent));
+  }
+  :global([data-theme='light']) .drift-leaf {
+    filter: none;
+  }
+  @keyframes drift {
+    from {
+      transform: translate3d(-8vw, 0, 0) rotate(0deg);
+    }
+    to {
+      transform: translate3d(108vw, var(--fall), 0) rotate(var(--spin));
+    }
+  }
+  @keyframes flutter {
+    from {
+      transform: scaleX(1) translateY(0);
+    }
+    to {
+      transform: scaleX(0.55) translateY(14px);
+    }
+  }
+</style>
