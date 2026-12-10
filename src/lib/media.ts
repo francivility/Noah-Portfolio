@@ -134,14 +134,12 @@ export function getAlbums(): Promise<BookAlbum[]> {
         const keys = Object.keys(albumFiles).filter((k) => k.startsWith(prefix)).sort(byName);
         if (!keys.length) return null; // folder still empty → album not shown
         const title = entry.data.title;
-        const coverKey = (entry.data.cover && keys.find((k) => path.posix.basename(k) === entry.data.cover)) || keys[0];
-        // A dedicated cover file (JSON `cover`) is used only on the cover; otherwise the first
-        // photo doubles as the cover AND stays inside the book.
-        const pageKeys = entry.data.cover ? keys.filter((k) => k !== coverKey || keys.length === 1) : keys;
-        const [cover, ...photos] = await Promise.all([
-          toPhoto(coverKey, `${title} — cover`),
-          ...pageKeys.map((k, i) => toPhoto(k, `${title} — photo ${i + 1} of ${pageKeys.length}`)),
-        ]);
+        // Every file is a gallery page (in filename order). The cover — JSON `cover`, else the
+        // first file — is one of those pages, so nothing is ever left out or shown twice.
+        const pageKeys = keys;
+        const photos = await Promise.all(pageKeys.map((k, i) => toPhoto(k, `${title} — photo ${i + 1} of ${pageKeys.length}`)));
+        const coverIdx = Math.max(0, entry.data.cover ? pageKeys.findIndex((k) => path.posix.basename(k) === entry.data.cover) : 0);
+        const cover = photos[coverIdx];
         const dates = photos.map((p) => p.taken).filter((d): d is string => !!d).sort();
         const fmt = (d: string) => `${MONTHS[+d.slice(5, 7) - 1]} ${d.slice(0, 4)}`;
         const dateRange = dates.length ? (fmt(dates[0]) === fmt(dates[dates.length - 1]) ? fmt(dates[0]) : `${fmt(dates[0])} – ${fmt(dates[dates.length - 1])}`) : undefined;

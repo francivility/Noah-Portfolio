@@ -7,8 +7,8 @@
 export const site = {
   name: 'NOAH HAGAD',
   title: 'Virtual Assistant',
-  phone: '(469) 733-4970',
-  phoneHref: 'tel:+14697334970',
+  phone: '09278452647', // provided by the client (replaces the number on the resume)
+  phoneHref: 'tel:+639278452647',
   email: 'noahhagad25@gmail.com',
   location: 'Sorsogon City',
   url: 'https://noahhagad.com', // TODO: set to the real domain once deployed

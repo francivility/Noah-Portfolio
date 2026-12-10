@@ -77,6 +77,8 @@ const flies = Array.from({ length: 22 }, () => ({
       <p class="mt-3 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-sm">
         <a href={`mailto:${site.email}`} class="hl-mint hover:underline">{site.email}</a>
         <span class="text-ink-mute" aria-hidden="true">·</span>
+        <a href={site.phoneHref} class="text-ink-soft tabular-nums hover:underline">{site.phone}</a>
+        <span class="text-ink-mute" aria-hidden="true">·</span>
         <span class="text-ink-soft">{site.location}</span>
       </p>
 

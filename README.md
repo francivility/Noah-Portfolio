@@ -31,6 +31,9 @@ The homepage shows the **Top 3 featured albums**: albums with `"featured": true`
 
 ## Content rule
 
+Contact phone **09278452647** (`tel:+639278452647`), provided by the client, replaces the resume number. It appears in About, Know More, Contact and the footer (`src/data/site.ts`).
+
+
 The site shows **only** what Noah's resume says and the photos and album names the client provides.
 Nothing is invented: no placeholder albums, captions, quotes, gear or bios.
 
@@ -47,7 +50,7 @@ src/assets/albums/laguna-beach/           ← its photos
 ```
 
 1. Create the folder `src/assets/albums/<album-name>/` (lowercase, dashes, e.g. `my-next-album`).
-2. Drop the photos in. They appear in the gallery **in filename order**, so name them `01.jpg`, `02.jpg`, … from the strongest shot to the supporting frames. **`01` is the lead hero shot:** it is the 3D book cover and the showcase background unless the JSON says otherwise.
+2. Drop the photos in. They appear in the gallery **in filename order**, so name them `01.jpg`, `02.jpg`, … from the strongest shot to the supporting frames. A title page can lead the gallery as `00-title-page.jpg`.
    **Every** image in the folder is shown. Nothing is skipped.
    Astro resizes and converts them to WebP automatically, so full-size camera files are fine.
    > iPhone **HEIC** files aren't supported. Export them as JPG first.
@@ -64,9 +67,9 @@ src/assets/albums/laguna-beach/           ← its photos
    * `title`: the album name, shown exactly as written.
    * `order`: position on the shelf and in the showcase (1 = first).
    * `featured` (optional): `true` puts the album in the homepage Top 3 showcase (at most 3). Leave it out, or set `false`, for an archive album.
-   * `cover` (optional): a different file for the book cover. It is then not repeated in the gallery. Without it, `01` is the cover and also opens the gallery.
+   * `cover` (optional): which gallery photo is the 3D book cover, e.g. `"01.jpg"` when a title page comes first. It stays in the gallery and is never shown twice. Without it, the first file is the cover.
    * `location` (optional): where it was shot. It appears in the showcase and on the card badge.
-   * `backdrop` (optional): a different photo for the homepage showcase background (defaults to the cover, i.e. `01`).
+   * `backdrop` (optional): a different photo for the homepage showcase background (defaults to the cover).
 
 An album only appears once its folder contains photos.
 
@@ -74,36 +77,36 @@ An album only appears once its folder contains photos.
 
 ## Curated photo order
 
-Each album runs from its strongest shot down to supporting and closing frames, judged on composition, light, impact, clarity and storytelling. Shot `01` is also the book cover and the showcase background. All 20 images provided for the albums are included, each exactly once (checked by file hash and by a visual near-duplicate comparison).
+Each album runs from its strongest shot down to supporting and closing frames, judged on composition, light, impact, clarity and storytelling. The title page (where there is one) opens the gallery. The hero shot `01` is the book cover and the showcase background. All 20 images provided for the albums are included, each exactly once (checked by file hash and by a visual near-duplicate comparison).
 
 **Album 1 — LAGUNA BEACH** (6 photos)
 
-1. Lifeguard tower and flag under a deep blue sky (lead)
+0. "Moments in Laguna Beach, California" title page (`00-title-page.jpg`, top of the gallery)
+1. Lifeguard tower and flag under a deep blue sky (hero: cover and showcase background)
 2. Lone tree over the ocean
 3. Gallery visitors in the museum
 4. Palm trees against the sky
 5. Garden sculpture and hydrangeas
-6. "Moments in Laguna Beach, California" title image (closing frame)
 
 **Album 2 — Manila Landscape** (6 photos)
 
-1. Museum statue in a shaft of light (lead)
+1. Museum statue in a shaft of light (hero: cover and showcase background)
 2. Red lantern shop
 3. Wildflowers by the fence at sunset
 4. Chinatown arch street scene
 5. Ferris wheel (`05.png`, no EXIF)
 6. Visitors before a dark museum painting
 
-**Album 3 — Dallas Arboretum** (8 photos)
+**Album 3 — Dallas Arboretum** (8 photos, rebuilt from exactly the set the client re-sent)
 
-1. Lighthouse sunset silhouettes (lead)
+0. "Dallas Arboretum — A Photography Series" title page (`00-title-page.jpg`, top of the gallery)
+1. Lighthouse sunset silhouettes (hero: cover and showcase background)
 2. Skateboarders passing a shop window
 3. Airport lounge
 4. Harbor District homes at golden hour
 5. Ducks on the water beneath the bridge
 6. Two figures at sunset by the power lines
 7. Basketball at dusk
-8. "Dallas Arboretum — A Photography Series" title image (closing frame)
 
 No locations are set for Manila Landscape or Dallas Arboretum because none were provided. Dates and camera names come from each photo's EXIF data.
 
