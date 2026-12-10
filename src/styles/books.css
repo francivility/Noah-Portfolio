@@ -5,8 +5,7 @@
    ====================================================================== */
 
 /* ---------------- shelf book ---------------- */
-.shelf-book,
-.shelf-slot {
+.shelf-book {
   /* landscape book proportions (wider than tall) */
   --w: clamp(250px, 80vw, 360px);
   --h: calc(var(--w) * 0.72);
@@ -106,17 +105,48 @@
   filter: blur(6px);
   animation: shadow-float 6s ease-in-out infinite;
 }
-/* empty slot for an album that hasn't arrived yet */
-.shelf-slot {
+/* ---------------- archive layout (/albums) ---------------- */
+/* a responsive grid: 1 column on phones, 2 on tablets, 3 on wide screens — any number of albums */
+.shelf-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 23rem), 1fr));
+  justify-items: center;
+  align-items: start;
+  column-gap: 2.5rem;
+  row-gap: 4.5rem;
+}
+.shelf-group + .shelf-group {
+  margin-top: 6rem;
+}
+.shelf-group-title {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  margin-bottom: 3rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+.shelf-group-title::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--line-strong);
+}
+.shelf-group-count {
   display: grid;
   place-items: center;
-  width: var(--w);
-  height: var(--h);
-  border-radius: 6px 14px 14px 6px;
-  border: 1.5px dashed color-mix(in oklab, var(--mint) 30%, transparent);
-  background: color-mix(in oklab, var(--glass) 60%, transparent);
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
+  min-width: 1.6rem;
+  height: 1.6rem;
+  padding: 0 0.45rem;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  font-family: ui-monospace, monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0;
+  color: var(--ink);
 }
 @keyframes book-float {
   0%,

@@ -326,7 +326,9 @@ export function AlbumGallery({
         <header className="ag-head">
           <div className="ag-heading">
             <h2 className="ag-title">{album.title}</h2>
-            <p className="ag-sub">{n} photographs</p>
+            <p className="ag-sub">
+              {n} {n === 1 ? 'photograph' : 'photographs'}
+            </p>
           </div>
           <p className="ag-count" aria-label={`Photo ${current + 1} of ${n}`}>
             <b>{pad(current + 1)}</b>

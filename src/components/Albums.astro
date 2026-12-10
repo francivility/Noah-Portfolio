@@ -1,9 +1,10 @@
 ---
 /**
  * Album shelf.
- *  variant="featured" (homepage): cinematic split-showcase of the top 3 albums by `order`
- *                                 (empty places reserved for albums not delivered yet).
- *  variant="all"      (/albums):  every album.
+ *  variant="featured" (homepage): cinematic split-showcase, locked to the albums flagged
+ *                                 `featured: true` (max 3, by `order`).
+ *  variant="all"      (/albums):  the archive — every album as a 3D book. Once non-featured
+ *                                 albums exist it is grouped: Featured, then Archive.
  */
 import PhotoBooks from './albums/PhotoBook.tsx';
 import AlbumShowcase from './albums/AlbumShowcase.tsx';
@@ -18,8 +19,13 @@ interface Props {
 }
 const { variant = 'featured' } = Astro.props;
 const all = await getAlbums();
-const albums = variant === 'featured' ? await getFeaturedAlbums() : all;
-const slots = 0;
+const featured = await getFeaturedAlbums();
+const albums = variant === 'featured' ? featured : all;
+// archive grouping: featured first, then every other album by `order`
+const featuredSlugs = new Set(featured.map((a) => a.slug));
+const rest = all.filter((a) => !featuredSlugs.has(a.slug));
+const groups = rest.length && featured.length ? [{ title: 'Featured', albums: featured }, { title: 'Archive', albums: rest }] : [{ albums: all }];
+const photoTotal = all.reduce((n, a) => n + a.photos.length, 0);
 ---
 
 {
@@ -32,17 +38,23 @@ const slots = 0;
       <div class="pointer-events-none absolute inset-0 -z-10 overflow-hidden" aria-hidden="true">
         <div class="absolute top-1/3 left-1/2 h-[50%] w-[80%] -translate-x-1/2 rounded-full bg-[var(--leaf)] opacity-[0.07] blur-[120px]" />
       </div>
-      <div class="mx-auto max-w-6xl">
+      <div class="mx-auto max-w-7xl">
         <div class="text-center" data-reveal>
           <p class="eyebrow glass">
             <CloverMark size={14} variant="outline" class="text-mint" />
             Albums
           </p>
           <h1 class="section-title mt-6">Albums</h1>
-          {albums.length > 0 && <p class="mt-5 text-sm text-ink-mute">Tap a book to open it</p>}
+          {
+            all.length > 0 && (
+              <p class="mt-5 text-sm text-ink-mute">
+                {all.length} {all.length === 1 ? 'album' : 'albums'} · {photoTotal} photographs · tap a book to open it
+              </p>
+            )
+          }
         </div>
         <div class="mt-16" data-reveal>
-          <PhotoBooks client:idle albums={albums} slots={slots} />
+          <PhotoBooks client:idle groups={groups} />
         </div>
       </div>
     </section>

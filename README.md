@@ -23,7 +23,9 @@ Set `GMAIL_USER` and `GMAIL_APP_PASSWORD` there (see *Contact form* below).
 | Contact, hero **Get in Touch** | `/#contact` |
 
 Same-page links scroll smoothly to the exact section. From `/albums`, About and Contact open the homepage and land on that section.
-The homepage shows the **Top 3 featured albums**: albums with `"featured": true`, by `order`, at most 3. If no album is flagged, the first 3 by `order` are used. Empty places show as unlabeled book slots.
+The homepage shows the **Top 3 featured albums**: albums with `"featured": true`, by `order`, at most 3 (currently Laguna Beach, Manila Landscape and Dallas Arboretum). Albums without the flag never enter the showcase.
+
+**`/albums` (the archive)** lists every album as a landscape 3D book on a responsive grid (3 / 2 / 1 columns). Once a non-featured album exists, the page groups the books under **Featured** and **Archive**. Every book opens into the same raw scrolling gallery. The homepage stats update on their own: Albums and Photographs count every album, and Featured Collections counts only the featured ones.
 
 **Opening an album:** clicking a 3D book (the showcase card, **Open Album**, or a book on `/albums`) swings its cover open into a full-bleed **scrolling gallery**. Every photo is shown raw: whole, uncropped, unframed, in its original aspect ratio, with no text on it. Click a photo for a full-screen lightbox (← / → / swipe, Esc to go back). The gallery header (title, photo counter, close) sits above the photos and never overlaps them.
 
@@ -46,7 +48,7 @@ src/assets/albums/laguna-beach/           ← its photos
 
 1. Create the folder `src/assets/albums/<album-name>/` (lowercase, dashes, e.g. `my-next-album`).
 2. Drop the photos in. They appear in the gallery **in filename order**, so name them `01.jpg`, `02.jpg`, … from the strongest shot to the supporting frames. **`01` is the lead hero shot:** it is the 3D book cover and the showcase background unless the JSON says otherwise.
-   A file whose name starts with `_` (e.g. `_title-card.jpg`) stays with the album but is not shown.
+   **Every** image in the folder is shown. Nothing is skipped.
    Astro resizes and converts them to WebP automatically, so full-size camera files are fine.
    > iPhone **HEIC** files aren't supported. Export them as JPG first.
 3. Create `src/content/albums/<album-name>.json`:
@@ -61,7 +63,7 @@ src/assets/albums/laguna-beach/           ← its photos
 
    * `title`: the album name, shown exactly as written.
    * `order`: position on the shelf and in the showcase (1 = first).
-   * `featured` (optional): `true` puts the album in the homepage Top 3 showcase (at most 3).
+   * `featured` (optional): `true` puts the album in the homepage Top 3 showcase (at most 3). Leave it out, or set `false`, for an archive album.
    * `cover` (optional): a different file for the book cover. It is then not repeated in the gallery. Without it, `01` is the cover and also opens the gallery.
    * `location` (optional): where it was shot. It appears in the showcase and on the card badge.
    * `backdrop` (optional): a different photo for the homepage showcase background (defaults to the cover, i.e. `01`).
@@ -72,17 +74,16 @@ An album only appears once its folder contains photos.
 
 ## Curated photo order
 
-Each album runs from its strongest shot down to supporting and closing frames, judged on composition, light, impact, clarity and storytelling. Shot `01` is also the book cover and the showcase background. No photo was removed.
+Each album runs from its strongest shot down to supporting and closing frames, judged on composition, light, impact, clarity and storytelling. Shot `01` is also the book cover and the showcase background. All 20 images provided for the albums are included, each exactly once (checked by file hash and by a visual near-duplicate comparison).
 
-**Album 1 — LAGUNA BEACH** (5 photos)
+**Album 1 — LAGUNA BEACH** (6 photos)
 
 1. Lifeguard tower and flag under a deep blue sky (lead)
 2. Lone tree over the ocean
 3. Gallery visitors in the museum
 4. Palm trees against the sky
 5. Garden sculpture and hydrangeas
-
-`_title-card.jpg`: the "Moments in Laguna Beach, California" title image, kept with the album but not shown.
+6. "Moments in Laguna Beach, California" title image (closing frame)
 
 **Album 2 — Manila Landscape** (6 photos)
 
@@ -93,7 +94,7 @@ Each album runs from its strongest shot down to supporting and closing frames, j
 5. Ferris wheel (`05.png`, no EXIF)
 6. Visitors before a dark museum painting
 
-**Album 3 — Dallas Arboretum** (7 photos)
+**Album 3 — Dallas Arboretum** (8 photos)
 
 1. Lighthouse sunset silhouettes (lead)
 2. Skateboarders passing a shop window
@@ -102,8 +103,7 @@ Each album runs from its strongest shot down to supporting and closing frames, j
 5. Ducks on the water beneath the bridge
 6. Two figures at sunset by the power lines
 7. Basketball at dusk
-
-`_title-card.jpg`: the "Dallas Arboretum — A Photography Series" title image, kept with the album but not shown.
+8. "Dallas Arboretum — A Photography Series" title image (closing frame)
 
 No locations are set for Manila Landscape or Dallas Arboretum because none were provided. Dates and camera names come from each photo's EXIF data.
 
@@ -141,7 +141,7 @@ Without credentials, the API answers with a clear message asking visitors to ema
 | Album gallery: cover swings open into a raw, full-bleed scrolling gallery + lightbox (neutral palette) | `src/components/albums/AlbumGallery.tsx`, `src/styles/gallery.css` |
 | Photography stats: albums, photographs and featured collections, all computed from the album files | `src/components/StatsBar.astro` |
 | Top 3 albums: cinematic split-showcase (ombré fades into and out of the page, Ken Burns backdrops, staggered details, spring 3D book cards, word-safe titles) | `src/components/albums/AlbumShowcase.tsx`, `src/styles/showcase.css` |
-| All albums shelf (`/albums`) | `src/components/Albums.astro`, `src/pages/albums.astro` |
+| Albums archive (`/albums`): Featured / Archive groups on a responsive grid | `src/components/Albums.astro`, `src/pages/albums.astro` |
 | Contact section / form / API | `src/components/Contact.astro`, `ContactForm.astro`, `src/pages/api/contact.ts`, `src/lib/validate.ts` |
 | Botanical footer | `src/components/Footer.astro` |
 | Navbar: always-visible frosted pill on phones and tablets (44px targets); collapses to a badge only on mouse desktops; sliding active-section highlight with a yellow dot | `src/components/Nav.astro` |

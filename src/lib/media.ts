@@ -130,10 +130,8 @@ export function getAlbums(): Promise<BookAlbum[]> {
     const books = await Promise.all(
       sorted.map(async (entry): Promise<BookAlbum | null> => {
         const prefix = `/src/assets/albums/${entry.id}/`;
-        // files starting with "_" (e.g. a designed title card) are kept with the album but not shown
-        const keys = Object.keys(albumFiles)
-          .filter((k) => k.startsWith(prefix) && !path.posix.basename(k).startsWith('_'))
-          .sort(byName);
+        // every image in the folder is shown — none are skipped
+        const keys = Object.keys(albumFiles).filter((k) => k.startsWith(prefix)).sort(byName);
         if (!keys.length) return null; // folder still empty → album not shown
         const title = entry.data.title;
         const coverKey = (entry.data.cover && keys.find((k) => path.posix.basename(k) === entry.data.cover)) || keys[0];

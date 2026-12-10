@@ -151,59 +151,69 @@ function ShelfBook({ album, hidden, onOpen }: { album: Album; hidden: boolean; o
         </div>
       </button>
       <p className="mt-8 text-sm font-semibold tracking-[0.28em] text-ink">{album.title}</p>
-      <p className="mt-1 text-xs text-ink-mute">{album.photos.length} photos</p>
-    </li>
-  );
-}
-
-/** Reserved space for an album that hasn't been delivered yet — deliberately has no text. */
-function ShelfSlot() {
-  return (
-    <li className="flex flex-col items-center" aria-hidden="true">
-      <div className="shelf-slot">
-        <CloverGlyph className="size-10 text-[var(--mint)] opacity-30" />
-      </div>
-      <p className="mt-8 h-5" />
-      <p className="mt-1 h-4" />
+      <p className="mt-1 text-xs text-ink-mute">
+        {album.photos.length} {album.photos.length === 1 ? 'photo' : 'photos'}
+      </p>
     </li>
   );
 }
 
 /* ------------------------------------------------------------------ */
-export default function PhotoBooks({ albums, slots = 0 }: { albums: Album[]; slots?: number }) {
+export interface ShelfGroup {
+  /** heading shown above the group (omitted when there is only one group) */
+  title?: string;
+  albums: Album[];
+}
+
+/**
+ * The /albums archive: one or more groups of 3D books (e.g. Featured, then Archive) laid out on a
+ * responsive grid. Every album — featured or not — opens straight into its scrolling gallery.
+ */
+export default function PhotoBooks({ groups }: { groups: ShelfGroup[] }) {
   const [open, setOpen] = useState<{ album: Album; origin: HTMLElement; page?: number } | null>(null);
   const returnFocus = useRef<HTMLElement | null>(null);
+  const all = groups.flatMap((g) => g.albums);
 
   // Deep link: ?album=<slug>[&page=<n>] opens that album on load (shareable album links).
   useEffect(() => {
     const q = new URLSearchParams(location.search);
-    const album = albums.find((a) => a.slug === q.get('album'));
+    const album = all.find((a) => a.slug === q.get('album'));
     if (!album) return;
     const id = setTimeout(() => {
       const el = document.querySelector<HTMLElement>(`[data-book="${album.slug}"] .sb-front`);
       if (el) setOpen({ album, origin: el, page: Number(q.get('page')) || undefined });
     }, 500);
     return () => clearTimeout(id);
-  }, [albums]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [groups]);
 
   return (
     <>
-      <ul className="flex flex-wrap items-start justify-center gap-x-14 gap-y-20">
-        {albums.map((a) => (
-          <ShelfBook
-            key={a.slug}
-            album={a}
-            hidden={open?.album.slug === a.slug}
-            onOpen={(el) => {
-              returnFocus.current = el.closest('button');
-              setOpen({ album: a, origin: el });
-            }}
-          />
+      {groups
+        .filter((g) => g.albums.length)
+        .map((g, gi) => (
+          <section key={g.title ?? gi} className="shelf-group" aria-label={g.title ?? 'Albums'}>
+            {g.title && (
+              <h2 className="shelf-group-title">
+                <span>{g.title}</span>
+                <span className="shelf-group-count">{g.albums.length}</span>
+              </h2>
+            )}
+            <ul className="shelf-grid">
+              {g.albums.map((a) => (
+                <ShelfBook
+                  key={a.slug}
+                  album={a}
+                  hidden={open?.album.slug === a.slug}
+                  onOpen={(el) => {
+                    returnFocus.current = el.closest('button');
+                    setOpen({ album: a, origin: el });
+                  }}
+                />
+              ))}
+            </ul>
+          </section>
         ))}
-        {Array.from({ length: slots }, (_, i) => (
-          <ShelfSlot key={`slot-${i}`} />
-        ))}
-      </ul>
       {open &&
         createPortal(
           <AlbumGallery

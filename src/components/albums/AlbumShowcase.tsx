@@ -179,7 +179,7 @@ export default function AlbumShowcase({ albums }: { albums: Album[] }) {
               <span className="sc-dot" />
               {album.category ?? `Album ${pad(active + 1)}`}
               <span className="sc-tag-sep">·</span>
-              {album.photos.length} photos
+              {album.photos.length} {album.photos.length === 1 ? 'photo' : 'photos'}
             </p>
             <h2 className="sc-title" style={{ '--fit': fit.toFixed(2) } as CSSProperties} aria-label={album.title}>
               {words.map((w, k) => (
