@@ -59,6 +59,21 @@ export interface BookAlbum {
   dateRange?: string;
   /** distinct camera models found in the photos' EXIF */
   cameras: string[];
+  /** flagged for the homepage Top 3 showcase */
+  featured: boolean;
+}
+
+/** Places in the homepage showcase. */
+export const FEATURED_PLACES = 3;
+
+/**
+ * Albums in the Top 3 showcase: those flagged `featured: true` (by `order`), capped at 3.
+ * If no album is flagged yet, the first 3 by `order` are used.
+ */
+export async function getFeaturedAlbums(): Promise<BookAlbum[]> {
+  const all = await getAlbums();
+  const flagged = all.filter((a) => a.featured);
+  return (flagged.length ? flagged : all).slice(0, FEATURED_PLACES);
 }
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -130,7 +145,7 @@ export function getAlbums(): Promise<BookAlbum[]> {
         const cameras = [...new Set(photos.map((p) => p.camera).filter((c): c is string => !!c))];
         const bdIdx = entry.data.backdrop ? pageKeys.findIndex((k) => path.posix.basename(k) === entry.data.backdrop) : -1;
         const backdrop = bdIdx >= 0 ? photos[bdIdx] : cover;
-        return { slug: entry.id, title, cover, photos, backdrop, location: entry.data.location, category: entry.data.category, dateRange, cameras };
+        return { slug: entry.id, title, cover, photos, backdrop, location: entry.data.location, category: entry.data.category, dateRange, cameras, featured: entry.data.featured };
       }),
     );
     return books.filter((b): b is BookAlbum => b !== null);

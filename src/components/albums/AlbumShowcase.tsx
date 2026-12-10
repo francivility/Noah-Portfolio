@@ -1,23 +1,28 @@
 /**
  * Top 3 Albums — cinematic split-showcase (homepage).
  *
- *  Backdrop  the active album's front shot fills the whole section (cross-fades between albums),
- *            with a cool deep-green vignette on the left so the text stays crisp.
- *  Left      category/number tag, big title, factual location + EXIF date range / camera,
- *            an "Open Album" pill, and a thin vertical progress line on the far-left edge.
- *  Right     the 3 featured places as tall rounded cards — the active one enlarged and sharp.
- *            Places reserved for albums that haven't arrived yet show as empty cards (no text).
- *  Bottom    circular ‹ › buttons + a 01 —— 03 counter. Swipe / arrow keys also cycle.
- *  Open      launches the same 3D page-flip book reader used on /albums.
+ *  Backdrop  the active album's backdrop photo fills the whole section: cross-fade + a slow
+ *            Ken Burns settle, drifting in the direction of travel.
+ *  Left      tag, title, factual location + EXIF date range / cameras, "Open Album".
+ *            On every change the block re-enters with a staggered slide-and-fade (direction-aware);
+ *            title words rise through a mask. Titles only ever break BETWEEN words and are sized
+ *            to their container so no word (or single letter) is stranded or clipped.
+ *  Right     3D photo-book cover cards; the active one glides forward with a spring.
+ *  Bottom    ‹ › buttons (tactile press / hover nudge / pulse) + a rolling 01 —— 03 counter.
+ *  Open      the book's cover swings open into the album's full-bleed scrolling gallery.
  *
  * Every line of text comes from the album data or the photos' own EXIF — nothing invented.
  */
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
-import { BookViewer, type Album } from './PhotoBook';
+import type { Album } from './PhotoBook';
+import { AlbumGallery } from './AlbumGallery';
 
 const SLOTS = 3;
 const pad = (n: number) => String(n).padStart(2, '0');
+
+/** approximate width (in em) of a word in the heavy display face — used to fit the longest word */
+const wordEm = (w: string) => [...w].reduce((s, c) => s + (/[A-Z]/.test(c) ? 0.76 : /[a-z]/.test(c) ? 0.6 : 0.5) - 0.04, 0.12);
 
 function Clover({ className = '' }: { className?: string }) {
   const leaf =
@@ -31,21 +36,61 @@ function Clover({ className = '' }: { className?: string }) {
   );
 }
 
+/** restart a one-shot CSS animation class (button pulse) */
+function pulse(el: HTMLElement) {
+  el.classList.remove('is-pulse');
+  void el.offsetWidth;
+  el.classList.add('is-pulse');
+}
+
 export default function AlbumShowcase({ albums }: { albums: Album[] }) {
   const featured = albums.slice(0, SLOTS);
   const n = featured.length;
   const [active, setActive] = useState(0);
+  const [dir, setDir] = useState<1 | -1>(1);
   const [open, setOpen] = useState<{ album: Album; origin: HTMLElement } | null>(null);
   const cards = useRef<(HTMLButtonElement | null)[]>([]);
+  const cardRow = useRef<HTMLDivElement>(null);
   const root = useRef<HTMLElement>(null);
   const album = featured[active];
 
-  const go = useCallback((d: number) => n > 1 && setActive((i) => (i + d + n) % n), [n]);
+  const go = useCallback(
+    (d: 1 | -1) => {
+      if (n < 2) return;
+      setDir(d);
+      setActive((i) => (i + d + n) % n);
+    },
+    [n],
+  );
+  const pick = (i: number) => {
+    if (i === active) return;
+    setDir(i > active ? 1 : -1);
+    setActive(i);
+  };
 
   const openAlbum = useCallback(() => {
     const el = cards.current[active];
     if (album && el) setOpen({ album, origin: el });
   }, [album, active]);
+
+  // phones / tablets: keep the active card centred in the scrollable card row
+  useEffect(() => {
+    const row = cardRow.current;
+    const el = cards.current[active];
+    if (!row || !el) return;
+    const centre = () => {
+      if (row.scrollWidth <= row.clientWidth + 1) return;
+      row.scrollTo({ left: el.offsetLeft - (row.clientWidth - el.offsetWidth) / 2, behavior: 'smooth' });
+    };
+    // start gliding right away, then settle once the card has finished growing to its full width
+    const id = setTimeout(centre, 120);
+    const done = (e: TransitionEvent) => e.target === el && e.propertyName === 'width' && centre();
+    el.addEventListener('transitionend', done);
+    return () => {
+      clearTimeout(id);
+      el.removeEventListener('transitionend', done);
+    };
+  }, [active]);
 
   // keyboard (when the showcase has focus) + swipe
   useEffect(() => {
@@ -53,9 +98,8 @@ export default function AlbumShowcase({ albums }: { albums: Album[] }) {
     if (!el) return;
     let x0: number | null = null;
     let y0 = 0;
-    const inReader = (t: EventTarget | null) => !!(t as Element | null)?.closest?.('.pb-overlay');
     const down = (e: PointerEvent) => {
-      if (e.pointerType === 'mouse' || inReader(e.target)) return;
+      if (e.pointerType === 'mouse') return;
       x0 = e.clientX;
       y0 = e.clientY;
     };
@@ -67,7 +111,6 @@ export default function AlbumShowcase({ albums }: { albums: Album[] }) {
       if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.3) go(dx < 0 ? 1 : -1);
     };
     const key = (e: KeyboardEvent) => {
-      if (inReader(e.target)) return;
       if (e.key === 'ArrowRight') go(1);
       else if (e.key === 'ArrowLeft') go(-1);
     };
@@ -82,11 +125,22 @@ export default function AlbumShowcase({ albums }: { albums: Album[] }) {
   }, [go]);
 
   if (!album) return null;
-  const meta = [album.dateRange, album.cameras?.[0]].filter(Boolean).join('  ·  ');
+  const cameras = album.cameras ?? [];
+  const meta = [album.dateRange, cameras.join(' / ')].filter(Boolean).join('  ·  ');
+  const words = album.title.trim().split(/\s+/);
+  const fit = Math.max(...words.map(wordEm));
+  let s = 0; // stagger index for the details block
 
   return (
-    <section ref={root} className="sc" aria-roledescription="carousel" aria-label="Featured albums" tabIndex={-1}>
-      {/* full-bleed backdrops (cross-fade) */}
+    <section
+      ref={root}
+      className="sc"
+      aria-roledescription="carousel"
+      aria-label="Featured albums"
+      tabIndex={-1}
+      style={{ '--dir': dir } as CSSProperties}
+    >
+      {/* full-bleed backdrops: cross-fade + Ken Burns settle */}
       <div className="sc-backdrops" aria-hidden="true">
         {featured.map((a, i) => (
           <img
@@ -106,49 +160,65 @@ export default function AlbumShowcase({ albums }: { albums: Album[] }) {
 
       {/* far-left vertical progress line */}
       <div className="sc-progress" aria-hidden="true">
-        <span style={{ height: `${((active + 1) / SLOTS) * 100}%` }} />
+        <span style={{ transform: `scaleY(${(active + 1) / SLOTS})` }} />
       </div>
 
       <div className="sc-inner">
         {/* left: details */}
-        <div className="sc-details" key={album.slug} aria-live="polite">
+        <div className="sc-details">
           <p className="sc-eyebrow">
             <Clover className="size-4" />
             Featured Albums
           </p>
-          <p className="sc-tag">
-            <span className="sc-dot" />
-            {album.category ?? `Album ${pad(active + 1)}`}
-            <span className="sc-tag-sep">·</span>
-            {album.photos.length} photos
-          </p>
-          <h2 className="sc-title">{album.title}</h2>
-          {album.location && (
-            <p className="sc-loc">
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21Zm0-9a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z" />
-              </svg>
-              {album.location}
+          {/* keyed: the whole block re-enters (staggered) whenever the album changes */}
+          <div key={album.slug} aria-live="polite">
+            <p className="sc-tag sc-st" style={{ '--s': s++ } as CSSProperties}>
+              <span className="sc-dot" />
+              {album.category ?? `Album ${pad(active + 1)}`}
+              <span className="sc-tag-sep">·</span>
+              {album.photos.length} photos
             </p>
-          )}
-          {meta && <p className="sc-meta">{meta}</p>}
-          <div className="sc-actions">
-            <button type="button" className="sc-open" onClick={openAlbum} data-press>
-              Open Album
-              <span className="sc-open-ico" aria-hidden="true">
-                <svg viewBox="0 0 24 24">
-                  <path d="M5 12h14M13 6l6 6-6 6" />
+            <h2 className="sc-title" style={{ '--fit': fit.toFixed(2) } as CSSProperties} aria-label={album.title}>
+              {words.map((w, k) => (
+                <span key={k}>
+                  {k > 0 && ' '}
+                  <span className="sc-word" aria-hidden="true">
+                    <span style={{ '--k': k } as CSSProperties}>{w}</span>
+                  </span>
+                </span>
+              ))}
+            </h2>
+            {album.location && (
+              <p className="sc-loc sc-st" style={{ '--s': ++s } as CSSProperties}>
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21Zm0-9a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z" />
                 </svg>
-              </span>
-            </button>
-            <a href="/albums" className="sc-all" data-press>
-              All albums
-            </a>
+                {album.location}
+              </p>
+            )}
+            {meta && (
+              <p className="sc-meta sc-st" style={{ '--s': ++s } as CSSProperties}>
+                {meta}
+              </p>
+            )}
+            <div className="sc-actions sc-st" style={{ '--s': ++s } as CSSProperties}>
+              <button type="button" className="sc-open" onClick={openAlbum} data-press>
+                Open Album
+                <span className="sc-open-ico" aria-hidden="true">
+                  <svg viewBox="0 0 24 24">
+                    <path d="M5 12h14M13 6l6 6-6 6" />
+                  </svg>
+                </span>
+              </button>
+              <a href="/albums" className="sc-all" data-press>
+                All albums
+              </a>
+            </div>
           </div>
         </div>
 
-        {/* right: 3 cards */}
-        <div className="sc-cards" role="group" aria-label="Choose an album">
+        {/* right: 3D book-cover cards */}
+        <div ref={cardRow} className="sc-cards" role="group" aria-label="Choose an album">
           {Array.from({ length: SLOTS }, (_, i) => {
             const a = featured[i];
             if (!a)
@@ -166,7 +236,7 @@ export default function AlbumShowcase({ albums }: { albums: Album[] }) {
                 }}
                 type="button"
                 className={`sc-card ${isActive ? 'is-active' : ''}`}
-                onClick={() => (isActive ? openAlbum() : setActive(i))}
+                onClick={() => (isActive ? openAlbum() : pick(i))}
                 aria-label={isActive ? `Open album ${a.title}` : `Show album ${a.title}`}
                 aria-current={isActive ? 'true' : undefined}
               >
@@ -182,6 +252,7 @@ export default function AlbumShowcase({ albums }: { albums: Album[] }) {
                     </span>
                   )}
                 </span>
+                <span className="sc-sheen" aria-hidden="true" />
               </button>
             );
           })}
@@ -191,36 +262,66 @@ export default function AlbumShowcase({ albums }: { albums: Album[] }) {
       {/* bottom controls */}
       <div className="sc-controls">
         <div className="flex gap-3">
-          <button type="button" className="sc-nav" onClick={() => go(-1)} disabled={n < 2} aria-label="Previous album" data-press>
+          <button
+            type="button"
+            className="sc-nav sc-nav--prev"
+            onClick={(e) => {
+              pulse(e.currentTarget);
+              go(-1);
+            }}
+            disabled={n < 2}
+            aria-label="Previous album"
+          >
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M15 6l-6 6 6 6" />
             </svg>
           </button>
-          <button type="button" className="sc-nav" onClick={() => go(1)} disabled={n < 2} aria-label="Next album" data-press>
+          <button
+            type="button"
+            className="sc-nav sc-nav--next"
+            onClick={(e) => {
+              pulse(e.currentTarget);
+              go(1);
+            }}
+            disabled={n < 2}
+            aria-label="Next album"
+          >
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M9 6l6 6-6 6" />
             </svg>
           </button>
         </div>
         <p className="sc-counter" aria-label={`Album ${active + 1} of ${SLOTS} featured places`}>
-          <span className="sc-counter-now">{pad(active + 1)}</span>
-          <span className="sc-counter-line" />
+          <span className="sc-counter-now">
+            <span key={active} className="sc-roll">
+              {pad(active + 1)}
+            </span>
+          </span>
+          <span className="sc-counter-line">
+            <span style={{ transform: `scaleX(${(active + 1) / SLOTS})` }} />
+          </span>
           <span>{pad(SLOTS)}</span>
         </p>
       </div>
 
       {open &&
         createPortal(
-        <BookViewer
-          key={open.album.slug}
-          album={open.album}
-          origin={open.origin}
-          onClosed={() => {
-            const el = open.origin;
-            setOpen(null);
-            requestAnimationFrame(() => el.focus({ preventScroll: true }));
-          }}
-        />,
+          <AlbumGallery
+            key={open.album.slug}
+            album={open.album}
+            origin={open.origin}
+            flap={
+              <>
+                <img src={(open.album.backdrop ?? open.album.cover).src} alt="" draggable={false} />
+                <span className="ag-flap-spine" />
+              </>
+            }
+            onClosed={() => {
+              const el = open.origin;
+              setOpen(null);
+              requestAnimationFrame(() => el.focus({ preventScroll: true }));
+            }}
+          />,
           document.body,
         )}
     </section>

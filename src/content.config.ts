@@ -23,6 +23,8 @@ const albums = defineCollection({
     category: z.string().optional(),
     /** Photo used as the full-bleed showcase backdrop (defaults to the cover). */
     backdrop: z.string().optional(),
+    /** Shown in the homepage Top 3 showcase (max 3, by `order`). */
+    featured: z.boolean().default(false),
   }),
 });
 

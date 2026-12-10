@@ -1,5 +1,6 @@
 {
   "title": "Manila Landscape",
   "order": 2,
+  "featured": true,
   "backdrop": "05.jpg"
 }

@@ -9,17 +9,17 @@ import PhotoBooks from './albums/PhotoBook.tsx';
 import AlbumShowcase from './albums/AlbumShowcase.tsx';
 import '../styles/showcase.css';
 import CloverMark from './CloverMark.astro';
-import { getAlbums } from '../lib/media';
+import { getAlbums, getFeaturedAlbums } from '../lib/media';
 import '../styles/books.css';
+import '../styles/gallery.css';
 
 interface Props {
   variant?: 'featured' | 'all';
 }
 const { variant = 'featured' } = Astro.props;
-const FEATURED = 3;
 const all = await getAlbums();
-const albums = variant === 'featured' ? all.slice(0, FEATURED) : all;
-const slots = variant === 'featured' ? Math.max(0, FEATURED - albums.length) : 0;
+const albums = variant === 'featured' ? await getFeaturedAlbums() : all;
+const slots = 0;
 ---
 
 {

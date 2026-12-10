@@ -7,12 +7,11 @@
  * count-up on scroll, isolated yellow indicator dots (never blended with green).
  */
 import CloverMark from './CloverMark.astro';
-import { getAlbums } from '../lib/media';
+import { getAlbums, getFeaturedAlbums } from '../lib/media';
 
 const albums = await getAlbums();
 const photos = albums.reduce((n, a) => n + a.photos.length, 0);
-const FEATURED_PLACES = 3; // the Top 3 showcase on the homepage
-const featured = Math.min(FEATURED_PLACES, albums.length);
+const featured = (await getFeaturedAlbums()).length; // albums actually in the Top 3 showcase
 const stats = [
   { value: albums.length, label: albums.length === 1 ? 'Album' : 'Albums', note: 'photo books on the shelf' },
   { value: photos, label: photos === 1 ? 'Photograph' : 'Photographs', note: 'across all albums' },
