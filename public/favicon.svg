@@ -11,5 +11,5 @@
   <use href="#l" transform="rotate(144)"/>
   <use href="#l" transform="rotate(216)"/>
   <use href="#l" transform="rotate(288)"/>
-  <circle r="3.4" fill="#f1dcb0"/>
+  <circle r="3.4" fill="#f7e35a"/>
 </svg>

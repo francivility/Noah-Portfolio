@@ -61,20 +61,22 @@ import { LIMITS } from '../lib/validate';
     min-height: 1.1rem;
     margin-top: 0.4rem;
     font-size: 0.8rem;
-    color: #f08b7e;
+    color: var(--sun-ink);
+    font-weight: 600;
   }
   :global([data-theme='light']) .field-error {
-    color: #b3392b;
+    color: #1d5e2f;
   }
   .field[aria-invalid='true'] {
-    border-color: #f08b7e;
-    box-shadow: 0 0 0 4px rgb(240 139 126 / 0.15);
+    border-color: var(--sun);
+    box-shadow: 0 0 0 4px color-mix(in oklab, var(--sun) 30%, transparent);
   }
   .form-status[data-tone='ok'] {
     color: var(--mint);
   }
   .form-status[data-tone='err'] {
-    color: #f08b7e;
+    color: var(--sun-ink);
+    font-weight: 600;
   }
 </style>
 

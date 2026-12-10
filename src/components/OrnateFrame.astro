@@ -1,6 +1,6 @@
 ---
 /**
- * Decorative botanical/editorial frame: double mist-slate filigree rule + 5-leaf clover corner
+ * Decorative botanical/editorial frame: double light-green filigree rule + 5-leaf clover corner
  * flourishes. Wrap any element: <OrnateFrame radius="28px"><img …/></OrnateFrame>
  * Purely decorative (aria-hidden); the wrapped content is untouched.
  */
@@ -40,17 +40,17 @@ const corners = ['tl', 'tr', 'bl', 'br'];
 
 <style is:global>
   .ornate {
-    --o-line: #9db2c7; /* mist slate */
-    --o-leaf: #8fae95; /* dusty sage */
-    --o-leaf-edge: #e3ebdf;
-    --o-core: #d48c6c; /* terracotta */
+    --o-line: #b9f27c; /* light green */
+    --o-leaf: #2e9e5b; /* forest green */
+    --o-leaf-edge: #d4f7b0;
+    --o-core: #f7e35a; /* yellow */
     border-radius: var(--o-radius);
   }
   [data-theme='light'] .ornate {
-    --o-line: #6f8aa3;
-    --o-leaf: #6f9a7b;
-    --o-leaf-edge: #2f4a38;
-    --o-core: #b0583a;
+    --o-line: #3f8f2f;
+    --o-leaf: #2e9e5b;
+    --o-leaf-edge: #0b2e1a;
+    --o-core: #f2d72e;
   }
   .ornate-rule {
     position: absolute;

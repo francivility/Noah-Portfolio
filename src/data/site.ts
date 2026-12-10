@@ -5,8 +5,7 @@
  */
 
 export const site = {
-  name: 'Noah Rogelio Joaquin Hagad',
-  displayName: 'NOAH',
+  name: 'NOAH HAGAD',
   title: 'Virtual Assistant',
   phone: '(469) 733-4970',
   phoneHref: 'tel:+14697334970',

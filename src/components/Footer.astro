@@ -6,16 +6,12 @@
  */
 import { Image } from 'astro:assets';
 import CloverMark from './CloverMark.astro';
+import ClosingQuote from './ClosingQuote.astro';
 import { getBackdrop } from '../lib/media';
 import { nav, site } from '../data/site';
 
 const footerPhoto = getBackdrop('footer');
 
-// Noah's own words, exactly as provided by the client.
-const signature = {
-  text: 'Every shutter click is a translation of a feeling that ran out of words.',
-  author: 'Noah Hagad',
-};
 const year = new Date().getFullYear();
 
 function hill(base: number, amp: number, phase: number, freq: number) {
@@ -52,7 +48,7 @@ const flies = Array.from({ length: 22 }, () => ({
       ) : (
         <>
           <div class="absolute inset-0 bg-gradient-to-b from-[var(--bg)] to-[var(--sky-bottom)]" />
-          <div class="absolute top-[18%] left-[70%] size-[36vw] max-w-[480px] -translate-x-1/2 rounded-full bg-[var(--clay)] opacity-[0.12] blur-[90px]" />
+          <div class="absolute top-[18%] left-[70%] size-[36vw] max-w-[480px] -translate-x-1/2 rounded-full bg-[var(--sun)] opacity-[0.12] blur-[90px]" />
           <svg class="absolute inset-x-0 bottom-0 h-full w-full" viewBox="0 0 1600 600" preserveAspectRatio="xMidYMax slice">
             {hills.map((d, i) => (
               <g data-parallax={(0.03 + i * 0.04).toFixed(2)}>
@@ -71,7 +67,7 @@ const flies = Array.from({ length: 22 }, () => ({
     size="clamp(220px, 34vw, 460px)"
     variant="outline"
     strokeWidth={1}
-    class="clover-watermark pointer-events-none absolute -right-16 -bottom-24 text-[var(--slate)] opacity-[0.12]"
+    class="clover-watermark pointer-events-none absolute -right-16 -bottom-24 text-[var(--leaf)] opacity-[0.12]"
   />
 
   <div class="relative mx-auto max-w-6xl px-4 pt-28 pb-10 sm:pt-36">
@@ -89,18 +85,8 @@ const flies = Array.from({ length: 22 }, () => ({
       </nav>
     </div>
 
-    <!-- Noah's signature quote — the last thing before the footer closes -->
-    <figure class="signature mx-auto mt-20 max-w-4xl text-center sm:mt-28" data-reveal>
-      <div class="signature-ornament" aria-hidden="true">
-        <span></span><CloverMark size={26} /><span></span>
-      </div>
-      <blockquote class="mt-8">
-        <p class="signature-text">“{signature.text}”</p>
-      </blockquote>
-      <figcaption class="mt-7 text-sm tracking-[0.3em] uppercase">
-        <span class="hl-warm font-semibold">— {signature.author}</span>
-      </figcaption>
-    </figure>
+    <!-- Noah's signature quote — interactive 3D centrepiece, the last thing before the footer closes -->
+    <ClosingQuote />
 
     <div class="mt-16 flex flex-col items-center justify-between gap-4 border-t border-[var(--line)] pt-6 text-xs text-ink-mute sm:flex-row">
       <p>© {year} {site.name}</p>
@@ -116,32 +102,8 @@ const flies = Array.from({ length: 22 }, () => ({
   .site-footer {
     min-height: 520px;
   }
-  .signature-ornament {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 1rem;
-  }
-  .signature-ornament span {
-    height: 1px;
-    width: clamp(3rem, 14vw, 9rem);
-    background: linear-gradient(90deg, transparent, color-mix(in oklab, var(--slate) 70%, transparent));
-  }
-  .signature-ornament span:last-child {
-    transform: scaleX(-1);
-  }
-  .signature-text {
-    font-family: var(--font-serif);
-    font-style: italic;
-    font-size: clamp(1.9rem, 5.6vw, 4rem);
-    line-height: 1.12;
-    letter-spacing: -0.01em;
-    text-wrap: balance;
-    color: var(--ink);
-    text-shadow: 0 10px 40px color-mix(in oklab, var(--bg) 80%, transparent);
-  }
   .footer-clover {
-    filter: drop-shadow(0 0 16px color-mix(in oklab, var(--slate) 45%, transparent));
+    filter: drop-shadow(0 0 16px color-mix(in oklab, var(--leaf) 45%, transparent));
     animation: clover-breathe 6s ease-in-out infinite;
   }
   @keyframes clover-breathe {
@@ -171,16 +133,16 @@ const flies = Array.from({ length: 22 }, () => ({
     width: var(--s);
     height: var(--s);
     border-radius: 999px;
-    background: #f1ece3;
+    background: #fffbc2;
     box-shadow:
-      0 0 8px 2px rgb(214 226 236 / 0.7),
-      0 0 22px 6px rgb(157 178 199 / 0.22);
+      0 0 8px 2px rgb(247 227 90 / 0.8),
+      0 0 22px 6px rgb(185 242 124 / 0.3);
     animation: firefly var(--d) ease-in-out infinite;
     opacity: 0;
   }
   :global([data-theme='light']) .firefly {
-    background: #8ea5bb;
-    box-shadow: 0 0 8px 2px rgb(77 102 128 / 0.3);
+    background: #8fd14f;
+    box-shadow: 0 0 8px 2px rgb(242 215 46 / 0.5);
   }
   @keyframes firefly {
     0%,

@@ -1,0 +1,330 @@
+---
+/**
+ * Noah's signature quote as an interactive 3D centrepiece (pure CSS 3D — light on phones).
+ * Depth layers (back → front): glowing light orbs, rotating botanical clover geometry, the glass
+ * quote panel, then floating glass prisms / clovers / leaves. The whole rig tilts with the
+ * mouse or a touch-drag, shifts with scroll, and idles with a slow sway.
+ * Palette: strictly light & dark greens and yellows.
+ */
+import CloverMark from './CloverMark.astro';
+import { leafPath } from '../lib/clover';
+import { site } from '../data/site';
+
+const quote = 'Every shutter click is a translation of a feeling that ran out of words.';
+const leaf = leafPath(10);
+const petals = [0, 72, 144, 216, 288];
+const big = leafPath(44);
+---
+
+<figure class="sig3d" data-sig3d data-reveal aria-label={`Quote by ${site.name}`}>
+  <div class="sig-scene">
+    <div class="sig-rig" data-sig-rig>
+      <!-- back: glow + rotating botanical geometry -->
+      <span class="sig-layer sig-glow" style="--z:-160px" aria-hidden="true"></span>
+      <svg class="sig-layer sig-geo" style="--z:-90px" viewBox="-60 -60 120 120" aria-hidden="true">
+        <circle r="56" class="ring" />
+        <circle r="42" class="ring ring-dash" />
+        <g class="geo-spin">{petals.map((a) => <path d={big} transform={`rotate(${a})`} />)}</g>
+      </svg>
+
+      <!-- mid: glass quote panel -->
+      <div class="sig-layer sig-glass" style="--z:0px">
+        <div class="sig-orn" aria-hidden="true"><span></span><CloverMark size={24} /><span></span></div>
+        <blockquote><p class="sig-text">“{quote}”</p></blockquote>
+        <figcaption class="sig-cap">— {site.name}</figcaption>
+      </div>
+
+      <!-- front: floating glass shapes & botanicals at different depths -->
+      <span class="sig-layer sig-float" style="--z:110px;--x:-46%;--y:-38%;--d:7s" aria-hidden="true"><i class="prism prism-y"></i></span>
+      <span class="sig-layer sig-float" style="--z:70px;--x:44%;--y:-44%;--d:9s" aria-hidden="true"><CloverMark size={46} variant="outline" strokeWidth={1.4} class="fl-mint" /></span>
+      <span class="sig-layer sig-float" style="--z:150px;--x:47%;--y:34%;--d:8s" aria-hidden="true"><CloverMark size={34} /></span>
+      <span class="sig-layer sig-float" style="--z:90px;--x:-44%;--y:40%;--d:10s" aria-hidden="true">
+        <svg viewBox="-12 -11 24 13" class="fl-leaf"><path d={leaf} /></svg>
+      </span>
+      <span class="sig-layer sig-float" style="--z:40px;--x:30%;--y:-52%;--d:6s" aria-hidden="true"><i class="prism prism-g"></i></span>
+      <span class="sig-layer sig-float" style="--z:130px;--x:-20%;--y:52%;--d:11s" aria-hidden="true"><i class="orb"></i></span>
+      <span class="sig-layer sig-float" style="--z:60px;--x:-30%;--y:-56%;--d:9.5s" aria-hidden="true"><i class="orb orb-g"></i></span>
+    </div>
+  </div>
+</figure>
+
+<style>
+  .sig3d {
+    --rx: 0deg;
+    --ry: 0deg;
+    position: relative;
+    margin: 6rem auto 0;
+    max-width: 58rem;
+    padding: 3rem 0;
+  }
+  @media (min-width: 640px) {
+    .sig3d {
+      margin-top: 8rem;
+    }
+  }
+  .sig-scene {
+    perspective: 1300px;
+    perspective-origin: 50% 40%;
+  }
+  .sig-rig {
+    position: relative;
+    display: grid;
+    place-items: center;
+    transform-style: preserve-3d;
+    transform: rotateX(var(--rx)) rotateY(var(--ry));
+    will-change: transform;
+  }
+  .sig-layer {
+    transform: translateZ(var(--z));
+  }
+
+  /* back layers */
+  .sig-glow {
+    position: absolute;
+    inset: -12% -6%;
+    pointer-events: none;
+    background:
+      radial-gradient(40% 55% at 28% 40%, rgb(247 227 90 / 0.28), transparent 70%),
+      radial-gradient(45% 60% at 72% 60%, rgb(143 240 184 / 0.26), transparent 70%),
+      radial-gradient(30% 40% at 55% 20%, rgb(185 242 124 / 0.2), transparent 70%);
+    filter: blur(18px);
+    animation: glow-breathe 7s ease-in-out infinite;
+  }
+  :global([data-theme='light']) .sig-glow {
+    background:
+      radial-gradient(40% 55% at 28% 40%, rgb(242 215 46 / 0.32), transparent 70%),
+      radial-gradient(45% 60% at 72% 60%, rgb(63 191 106 / 0.22), transparent 70%);
+  }
+  .sig-geo {
+    position: absolute;
+    width: min(34rem, 88vw);
+    height: auto;
+    pointer-events: none;
+    fill: none;
+    stroke: var(--leaf);
+    stroke-width: 0.5;
+    opacity: 0.45;
+  }
+  .sig-geo .ring {
+    stroke: var(--sun);
+    opacity: 0.55;
+  }
+  .sig-geo .ring-dash {
+    stroke-dasharray: 1.5 3;
+    stroke: var(--mint);
+  }
+  .geo-spin {
+    animation: spin-slow 60s linear infinite;
+    transform-origin: 0 0;
+  }
+
+  /* glass panel */
+  .sig-glass {
+    position: relative;
+    width: min(100%, 50rem);
+    padding: clamp(2.2rem, 6vw, 4rem) clamp(1.4rem, 5vw, 3.5rem);
+    border-radius: 36px;
+    text-align: center;
+    background:
+      linear-gradient(140deg, rgb(185 242 124 / 0.14), rgb(247 227 90 / 0.07) 45%, rgb(143 240 184 / 0.1)),
+      rgb(9 30 18 / 0.72);
+    border: 1px solid rgb(230 245 154 / 0.28);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 230 / 0.18),
+      inset 0 0 60px rgb(185 242 124 / 0.08),
+      0 0 40px -6px rgb(247 227 90 / 0.25),
+      0 40px 80px -30px rgb(0 0 0 / 0.7);
+  }
+  :global([data-theme='light']) .sig-glass {
+    background:
+      linear-gradient(140deg, rgb(185 242 124 / 0.22), rgb(255 246 176 / 0.35) 45%, rgb(143 240 184 / 0.18)),
+      rgb(255 255 255 / 0.82);
+    border-color: rgb(63 143 47 / 0.25);
+    box-shadow:
+      inset 0 1px 0 #fff,
+      0 0 40px -8px rgb(242 215 46 / 0.4),
+      0 36px 70px -32px rgb(20 70 35 / 0.35);
+  }
+  .sig-glass::before {
+    /* glossy light sweep that follows the tilt */
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background: linear-gradient(calc(110deg + var(--ry) * 2), transparent 30%, rgb(255 255 220 / 0.1) 48%, transparent 62%);
+  }
+  .sig-orn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+  }
+  .sig-orn span {
+    height: 1px;
+    width: clamp(2.5rem, 12vw, 7rem);
+    background: linear-gradient(90deg, transparent, var(--sun));
+  }
+  .sig-orn span:last-child {
+    transform: scaleX(-1);
+  }
+  .sig-text {
+    margin-top: 1.6rem;
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: clamp(1.75rem, 5vw, 3.6rem);
+    line-height: 1.14;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+    color: var(--ink);
+    text-shadow: 0 0 28px rgb(247 227 90 / 0.18);
+  }
+  .sig-cap {
+    margin-top: 1.6rem;
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 0.32em;
+    color: var(--sun-ink);
+  }
+
+  /* floating foreground pieces */
+  .sig-float {
+    position: absolute;
+    left: calc(50% + var(--x));
+    top: calc(50% + var(--y));
+    pointer-events: none;
+    translate: -50% -50%;
+  }
+  .sig-float > * {
+    display: block;
+    animation: float-bob var(--d) ease-in-out infinite;
+  }
+  @keyframes float-bob {
+    0%,
+    100% {
+      transform: translate3d(0, 0, 0) rotate(0deg);
+    }
+    50% {
+      transform: translate3d(0, -14px, 0) rotate(14deg);
+    }
+  }
+  .prism {
+    width: 2.6rem;
+    height: 2.6rem;
+    border-radius: 0.7rem;
+    rotate: 45deg;
+    background: linear-gradient(135deg, rgb(255 246 176 / 0.55), rgb(247 227 90 / 0.12));
+    border: 1px solid rgb(255 246 176 / 0.6);
+    box-shadow:
+      0 0 24px rgb(247 227 90 / 0.45),
+      inset 0 1px 0 rgb(255 255 255 / 0.5);
+  }
+  .prism-g {
+    width: 1.7rem;
+    height: 1.7rem;
+    background: linear-gradient(135deg, rgb(185 242 124 / 0.55), rgb(143 240 184 / 0.12));
+    border-color: rgb(212 247 176 / 0.6);
+    box-shadow: 0 0 20px rgb(143 240 184 / 0.45);
+  }
+  .orb {
+    width: 0.9rem;
+    height: 0.9rem;
+    border-radius: 999px;
+    background: #fffbc2;
+    box-shadow:
+      0 0 12px 3px rgb(247 227 90 / 0.8),
+      0 0 30px 8px rgb(185 242 124 / 0.35);
+  }
+  .orb-g {
+    width: 0.6rem;
+    height: 0.6rem;
+    background: #d4f7b0;
+    box-shadow: 0 0 12px 3px rgb(143 240 184 / 0.8);
+  }
+  .fl-mint {
+    color: var(--mint);
+    filter: drop-shadow(0 0 10px rgb(143 240 184 / 0.6));
+  }
+  .fl-leaf {
+    width: 2.4rem;
+    height: 2.4rem;
+    fill: var(--leaf);
+    filter: drop-shadow(0 0 10px rgb(185 242 124 / 0.6));
+  }
+  @keyframes glow-breathe {
+    50% {
+      opacity: 0.7;
+      transform: translateZ(var(--z)) scale(1.06);
+    }
+  }
+  @media (max-width: 639px) {
+    .sig-float {
+      left: calc(50% + var(--x) * 0.86);
+      top: calc(50% + var(--y) * 1.08);
+    }
+  }
+</style>
+
+<script>
+  // Mouse / touch-drag / scroll-reactive tilt with smooth easing; idles with a gentle sway.
+  function setup() {
+    const root = document.querySelector<HTMLElement>('[data-sig3d]');
+    const rig = root?.querySelector<HTMLElement>('[data-sig-rig]');
+    if (!root || !rig || root.dataset.bound) return;
+    root.dataset.bound = '1';
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let tx = 0;
+    let ty = 0;
+    let rx = 0;
+    let ry = 0;
+    let visible = false;
+    let raf = 0;
+    let t0 = performance.now();
+
+    const pointer = (cx: number, cy: number) => {
+      const r = root.getBoundingClientRect();
+      tx = ((cx - (r.left + r.width / 2)) / (r.width / 2)) * 1;
+      ty = ((cy - (r.top + r.height / 2)) / (r.height / 2)) * 1;
+      tx = Math.max(-1, Math.min(1, tx));
+      ty = Math.max(-1, Math.min(1, ty));
+    };
+    const loop = (now: number) => {
+      raf = 0;
+      if (!visible) return;
+      const r = root.getBoundingClientRect();
+      const scrollTilt = ((r.top + r.height / 2) / innerHeight - 0.5) * 14; // scroll-reactive
+      const idle = reduced ? 0 : Math.sin((now - t0) / 2600) * 3;
+      const targetX = -ty * 9 + scrollTilt;
+      const targetY = tx * 13 + idle;
+      rx += (targetX - rx) * 0.07;
+      ry += (targetY - ry) * 0.07;
+      rig.style.setProperty('--rx', `${rx.toFixed(2)}deg`);
+      rig.style.setProperty('--ry', `${ry.toFixed(2)}deg`);
+      root.style.setProperty('--ry', `${ry.toFixed(2)}deg`);
+      raf = requestAnimationFrame(loop);
+    };
+    const start = () => (raf ||= requestAnimationFrame(loop));
+
+    if (reduced) return;
+    const io = new IntersectionObserver(([e]) => {
+      visible = e.isIntersecting;
+      if (visible) (t0 = performance.now()), start();
+    });
+    io.observe(root);
+    const pm = (e: PointerEvent) => visible && pointer(e.clientX, e.clientY);
+    const tm = (e: TouchEvent) => visible && e.touches[0] && pointer(e.touches[0].clientX, e.touches[0].clientY);
+    addEventListener('pointermove', pm, { passive: true });
+    root.addEventListener('touchmove', tm, { passive: true });
+    root.addEventListener('pointerleave', () => ((tx = 0), (ty = 0)));
+    document.addEventListener(
+      'astro:before-swap',
+      () => {
+        io.disconnect();
+        removeEventListener('pointermove', pm);
+        cancelAnimationFrame(raf);
+      },
+      { once: true },
+    );
+  }
+  document.addEventListener('astro:page-load', setup);
+</script>

@@ -21,7 +21,7 @@ const spores = Array.from({ length: 18 }, (_, i) => ({
   phone: i < 9,
 }));
 
-const LEAF_COLORS = ['var(--sage)', 'var(--slate)', 'var(--clay)', 'var(--lavender)', 'var(--teal)'];
+const LEAF_COLORS = ['var(--mint)', 'var(--leaf)', 'var(--sun)', 'var(--lime)', 'var(--emerald)'];
 const leaves = Array.from({ length: 9 }, (_, i) => ({
   c: LEAF_COLORS[i % LEAF_COLORS.length],
   top: (rnd() * 85).toFixed(1),
@@ -80,17 +80,17 @@ const leaf = leafPath(10);
     width: var(--s);
     height: var(--s);
     border-radius: 999px;
-    background: #f1ece3;
+    background: #fffbc2;
     box-shadow:
-      0 0 6px 1px rgb(214 226 236 / 0.7),
-      0 0 18px 5px rgb(157 178 199 / 0.22);
+      0 0 6px 1px rgb(247 227 90 / 0.75),
+      0 0 18px 5px rgb(185 242 124 / 0.28);
     opacity: 0;
     animation: spore var(--d) ease-in-out infinite;
     will-change: transform, opacity;
   }
   :global([data-theme='light']) .spore {
-    background: #8ea5bb;
-    box-shadow: 0 0 8px 2px rgb(77 102 128 / 0.25);
+    background: #8fd14f;
+    box-shadow: 0 0 8px 2px rgb(242 215 46 / 0.45);
   }
   @keyframes spore {
     0%,

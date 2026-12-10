@@ -1,7 +1,7 @@
 ---
 /**
  * About / Resume — every word comes verbatim from src/data/site.ts (the resume).
- * Design: sticky, viewport-fitted portrait card (name only) on the left; on the right, glass cards,
+ * Design: sticky, viewport-fitted portrait card (name only) on the left; on the right, layered cards,
  * a scroll-animated experience timeline, skill chips and highlight tiles.
  */
 import { Image } from 'astro:assets';
@@ -11,8 +11,8 @@ import { getPortrait } from '../lib/media';
 import { education, experience, languages, site, skills, summary, volunteer } from '../data/site';
 
 const portrait = getPortrait();
-// accent rotation for skill chips — slate, clay, lavender, teal, sage (no gold)
-const ACCENTS = ['var(--slate)', 'var(--clay)', 'var(--lavender)', 'var(--teal)', 'var(--sage)', 'var(--clay)'];
+// accent rotation for skill chips — greens & yellows only
+const ACCENTS = ['var(--leaf)', 'var(--sun)', 'var(--mint)', 'var(--lime)', 'var(--emerald)', 'var(--sun)'];
 const icons = {
   pinSmall: 'M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21Z',
   cal: 'M5 6h14v14H5zM5 10h14M9 3v4m6-4v4',
@@ -23,8 +23,8 @@ const icons = {
 
 <section id="about" class="relative px-4 py-24 sm:py-32">
   <div class="pointer-events-none absolute inset-0 -z-10 overflow-hidden" aria-hidden="true">
-    <div class="absolute top-[10%] -left-[10%] h-[40%] w-[50%] rounded-full bg-[var(--lavender)] opacity-[0.07] blur-[120px]"></div>
-    <div class="absolute right-[-10%] bottom-[10%] h-[40%] w-[45%] rounded-full bg-[var(--clay)] opacity-[0.05] blur-[120px]"></div>
+    <div class="absolute top-[10%] -left-[10%] h-[40%] w-[50%] rounded-full bg-[var(--lime)] opacity-[0.07] blur-[120px]"></div>
+    <div class="absolute right-[-10%] bottom-[10%] h-[40%] w-[45%] rounded-full bg-[var(--sun)] opacity-[0.05] blur-[120px]"></div>
   </div>
 
   <div class="mx-auto grid max-w-6xl gap-12 lg:grid-cols-[minmax(0,4.2fr)_minmax(0,7.8fr)] lg:gap-14">
@@ -184,7 +184,7 @@ const icons = {
         <dl class="mt-6 grid gap-4 sm:grid-cols-2">
           {
             languages.map((l, i) => (
-              <div class="lang-card res-card" data-reveal style={`--reveal-delay:${i * 0.08}s;--accent:${i ? 'var(--teal)' : 'var(--slate)'}`}>
+              <div class="lang-card res-card" data-reveal style={`--reveal-delay:${i * 0.08}s;--accent:${i ? 'var(--mint)' : 'var(--leaf)'}`}>
                 <dt class="text-2xl font-semibold tracking-tight">{l.name}</dt>
                 <dd class="lang-pill">{l.level}</dd>
               </div>
@@ -259,7 +259,7 @@ const icons = {
     stroke-linejoin: round;
   }
 
-  /* ---------- layered surfaces that pop off the page (no glass wash, no gold) ---------- */
+  /* ---------- layered surfaces that pop off the page (greens & yellows only) ---------- */
   .res-card {
     background: linear-gradient(165deg, var(--surface-2) 0%, var(--surface) 100%);
     border: 1px solid var(--line);
@@ -275,8 +275,8 @@ const icons = {
   :global([data-theme='light']) .res-card {
     box-shadow:
       inset 0 1px 0 #fff,
-      0 1px 2px rgb(60 50 40 / 0.06),
-      0 18px 40px -24px rgb(60 50 40 / 0.25);
+      0 1px 2px rgb(20 60 30 / 0.06),
+      0 18px 40px -24px rgb(20 60 30 / 0.2);
   }
 
   /* labels */
@@ -296,9 +296,9 @@ const icons = {
     width: 2.1rem;
     height: 2.1rem;
     border-radius: 999px;
-    background: color-mix(in oklab, var(--slate) 14%, transparent);
-    border: 1px solid color-mix(in oklab, var(--slate) 50%, transparent);
-    color: var(--slate);
+    background: color-mix(in oklab, var(--leaf) 14%, transparent);
+    border: 1px solid color-mix(in oklab, var(--leaf) 50%, transparent);
+    color: color-mix(in oklab, var(--leaf) 62%, var(--ink));
     font-family: ui-monospace, monospace;
     letter-spacing: 0;
     font-size: 0.72rem;
@@ -307,10 +307,10 @@ const icons = {
     content: '';
     flex: 1;
     height: 1px;
-    background: linear-gradient(90deg, color-mix(in oklab, var(--slate) 40%, transparent), transparent);
+    background: linear-gradient(90deg, color-mix(in oklab, var(--leaf) 40%, transparent), transparent);
   }
 
-  /* summary — slate-teal accent bar */
+  /* summary — mint → light-green accent bar */
   .summary-card {
     position: relative;
     overflow: hidden;
@@ -323,7 +323,7 @@ const icons = {
     bottom: 14%;
     width: 3px;
     border-radius: 3px;
-    background: linear-gradient(180deg, var(--teal), var(--slate));
+    background: linear-gradient(180deg, var(--mint), var(--leaf));
   }
 
   /* skills — each chip carries its own accent */
@@ -339,7 +339,7 @@ const icons = {
     border-color: color-mix(in oklab, var(--accent) 28%, var(--line));
   }
   .skill :global(.skill-ico) {
-    color: var(--accent);
+    color: color-mix(in oklab, var(--accent) 62%, var(--ink));
     flex-shrink: 0;
   }
   .skill:hover {
@@ -347,7 +347,7 @@ const icons = {
     border-color: color-mix(in oklab, var(--accent) 60%, transparent);
   }
 
-  /* timeline — slate → clay progress, terracotta nodes */
+  /* timeline — light green → yellow progress, yellow nodes */
   .timeline {
     position: relative;
     display: grid;
@@ -369,7 +369,7 @@ const icons = {
     inset: 0;
     transform-origin: top;
     transform: scaleY(var(--tl-progress, 0));
-    background: linear-gradient(180deg, var(--slate), var(--lavender) 55%, var(--clay));
+    background: linear-gradient(180deg, var(--leaf), var(--lime) 55%, var(--sun));
   }
   .tl-item {
     position: relative;
@@ -383,10 +383,10 @@ const icons = {
     width: 2rem;
     height: 2rem;
     border-radius: 999px;
-    color: var(--clay);
+    color: var(--sun-ink);
     background: var(--surface);
-    border: 1px solid color-mix(in oklab, var(--clay) 55%, transparent);
-    box-shadow: 0 0 0 4px color-mix(in oklab, var(--clay) 10%, transparent);
+    border: 1px solid color-mix(in oklab, var(--sun) 55%, transparent);
+    box-shadow: 0 0 0 4px color-mix(in oklab, var(--sun) 10%, transparent);
   }
   .tl-card {
     border-radius: 26px;
@@ -399,9 +399,9 @@ const icons = {
   }
   .tl-card:hover {
     transform: translateX(4px);
-    border-color: color-mix(in oklab, var(--clay) 40%, var(--line));
+    border-color: color-mix(in oklab, var(--sun) 40%, var(--line));
   }
-  /* terracotta date badge */
+  /* yellow date badge */
   .date-pill {
     display: inline-flex;
     align-items: center;
@@ -410,14 +410,14 @@ const icons = {
     padding: 0.4rem 0.85rem;
     font-size: 0.82rem;
     font-weight: 600;
-    color: var(--clay);
-    background: color-mix(in oklab, var(--clay) 12%, transparent);
-    border: 1px solid color-mix(in oklab, var(--clay) 35%, transparent);
+    color: var(--sun-ink);
+    background: color-mix(in oklab, var(--sun) 16%, transparent);
+    border: 1px solid color-mix(in oklab, var(--sun) 35%, transparent);
   }
   .date-pill svg {
-    stroke: var(--clay) !important;
+    stroke: var(--sun-ink) !important;
   }
-  /* slate meta chips */
+  /* light-green meta chips */
   .meta-chip {
     display: inline-flex;
     align-items: center;
@@ -426,13 +426,13 @@ const icons = {
     padding: 0.4rem 0.85rem;
     font-size: 0.85rem;
     color: var(--ink-soft);
-    background: color-mix(in oklab, var(--slate) 8%, transparent);
-    border: 1px solid color-mix(in oklab, var(--slate) 28%, transparent);
+    background: color-mix(in oklab, var(--leaf) 8%, transparent);
+    border: 1px solid color-mix(in oklab, var(--leaf) 28%, transparent);
   }
   .meta-chip svg {
-    stroke: var(--slate) !important;
+    stroke: var(--leaf) !important;
   }
-  /* teal bullets */
+  /* mint bullets */
   .res-bullets > li {
     position: relative;
     padding-left: 1.6rem;
@@ -448,11 +448,11 @@ const icons = {
     width: 0.5rem;
     height: 0.5rem;
     border-radius: 999px;
-    background: var(--teal);
-    box-shadow: 0 0 0 3px color-mix(in oklab, var(--teal) 18%, transparent);
+    background: var(--mint);
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--mint) 18%, transparent);
   }
 
-  /* education — lavender-mist accents */
+  /* education — pale yellow-green accents */
   .edu-card {
     border-radius: 28px;
     padding: 1.6rem;
@@ -469,14 +469,14 @@ const icons = {
     height: 3rem;
     flex-shrink: 0;
     border-radius: 16px;
-    background: color-mix(in oklab, var(--lavender) 14%, transparent);
-    border: 1px solid color-mix(in oklab, var(--lavender) 40%, transparent);
+    background: color-mix(in oklab, var(--lime) 14%, transparent);
+    border: 1px solid color-mix(in oklab, var(--lime) 40%, transparent);
   }
   .edu-icon svg {
     width: 1.4rem;
     height: 1.4rem;
     fill: none;
-    stroke: var(--lavender);
+    stroke: color-mix(in oklab, var(--lime) 62%, var(--ink));
     stroke-width: 1.6;
     stroke-linejoin: round;
   }
@@ -488,23 +488,23 @@ const icons = {
     font-size: 0.98rem;
     line-height: 1.6;
     color: var(--ink);
-    background: color-mix(in oklab, var(--lavender) 7%, transparent);
-    border: 1px solid color-mix(in oklab, var(--lavender) 22%, transparent);
+    background: color-mix(in oklab, var(--lime) 7%, transparent);
+    border: 1px solid color-mix(in oklab, var(--lime) 22%, transparent);
     transition: border-color 0.3s;
   }
   .highlight-tile :global(.tile-ico) {
-    color: var(--lavender);
+    color: color-mix(in oklab, var(--lime) 62%, var(--ink));
   }
   .highlight-tile:hover {
-    border-color: color-mix(in oklab, var(--lavender) 55%, transparent);
+    border-color: color-mix(in oklab, var(--lime) 55%, transparent);
   }
-  /* volunteer — terracotta */
+  /* volunteer — yellow */
   .vol-tile {
     background: linear-gradient(165deg, var(--surface-2), var(--surface));
-    border-color: color-mix(in oklab, var(--clay) 30%, var(--line));
+    border-color: color-mix(in oklab, var(--sun) 30%, var(--line));
   }
   .vol-tile :global(.tile-ico) {
-    color: var(--clay);
+    color: var(--sun-ink);
   }
 
   /* languages */
@@ -522,8 +522,8 @@ const icons = {
     padding: 0.4rem 0.9rem;
     font-size: 0.82rem;
     font-weight: 600;
-    color: var(--accent);
-    background: color-mix(in oklab, var(--accent) 12%, transparent);
+    color: color-mix(in oklab, var(--accent) 62%, var(--ink));
+    background: color-mix(in oklab, var(--accent) 14%, transparent);
     border: 1px solid color-mix(in oklab, var(--accent) 35%, transparent);
   }
 </style>

@@ -15,45 +15,45 @@ const quotes = [
     text: 'There are always two people in every picture: the photographer and the viewer.',
     author: 'Ansel Adams',
     source: 'Playboy interview, 1983',
-    accent: 'var(--slate)',
+    accent: 'var(--leaf)',
   },
   {
     text: 'The camera is an instrument that teaches people how to see without a camera.',
     author: 'Dorothea Lange',
     source: 'Dorothea Lange: A Photographer’s Life, 1978',
-    accent: 'var(--clay)',
+    accent: 'var(--sun)',
   },
   {
     text: 'The picture-story involves a joint operation of the brain, the eye and the heart.',
     author: 'Henri Cartier-Bresson',
     source: 'The Decisive Moment, 1952',
-    accent: 'var(--lavender)',
+    accent: 'var(--lime)',
   },
   {
     text: 'It was a language that didn’t need any translation because photography can be read in many languages.',
     author: 'Sebastião Salgado',
     source: 'TED Blog interview, 2013',
-    accent: 'var(--teal)',
+    accent: 'var(--mint)',
   },
   {
     text: 'I consider photography as the art of light.',
     author: 'Fan Ho',
     source: 'M+ interview, 2017',
-    accent: 'var(--sage)',
+    accent: 'var(--emerald)',
   },
   {
     text: 'A photograph is a secret about a secret. The more it tells you, the less you know.',
     author: 'Diane Arbus',
     source: 'Diane Arbus: Revelations, 2003',
-    accent: 'var(--clay)',
+    accent: 'var(--sun)',
   },
 ];
 ---
 
 <section id="quotes" class="quotes relative overflow-hidden py-24 sm:py-32" aria-labelledby="quotes-title">
   <div class="pointer-events-none absolute inset-0 -z-10" aria-hidden="true">
-    <div class="absolute top-1/2 left-1/4 h-[60%] w-[45%] -translate-y-1/2 rounded-full bg-[var(--slate)] opacity-[0.07] blur-[120px]"></div>
-    <div class="absolute top-1/2 right-[10%] h-[50%] w-[35%] -translate-y-1/2 rounded-full bg-[var(--clay)] opacity-[0.06] blur-[120px]"></div>
+    <div class="absolute top-1/2 left-1/4 h-[60%] w-[45%] -translate-y-1/2 rounded-full bg-[var(--leaf)] opacity-[0.07] blur-[120px]"></div>
+    <div class="absolute top-1/2 right-[10%] h-[50%] w-[35%] -translate-y-1/2 rounded-full bg-[var(--sun)] opacity-[0.06] blur-[120px]"></div>
   </div>
 
   <div class="mx-auto max-w-6xl px-4 text-center" data-reveal>
@@ -197,7 +197,7 @@ const quotes = [
     font-weight: 700;
     letter-spacing: 0.22em;
     text-transform: uppercase;
-    color: var(--accent);
+    color: color-mix(in oklab, var(--accent) 62%, var(--ink));
   }
   .qc-source {
     font-size: 0.78rem;

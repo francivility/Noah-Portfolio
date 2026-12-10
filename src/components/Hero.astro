@@ -1,25 +1,96 @@
 ---
+/**
+ * Hero — "NOAH HAGAD" on layered depth planes:
+ *   background trees (BotanicalBackdrop) → the name → foreground pines & fern fronds → buttons.
+ * The foreground plants are positioned relative to the name itself, so they always overlap just
+ * the edges/bottoms of the letters on every screen size and the name stays fully readable.
+ * Each plane moves at its own rate with the pointer (mouse or touch) and on scroll → real depth.
+ */
 import BotanicalBackdrop from './BotanicalBackdrop.astro';
 import HeroClover from './three/HeroClover.tsx';
 import { getBackdrop } from '../lib/media';
 import { site } from '../data/site';
 
 const heroBackdrop = getBackdrop('hero');
+const [first, ...rest] = site.name.split(' ');
+const last = rest.join(' ');
+
+// ---- foreground silhouettes (deterministic) ----
+let seed = 17;
+const rnd = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
+
+/** A drooping-tier pine in a 0..W × 0..H box, trunk at the bottom centre. */
+function pine(W: number, H: number, tiers = 9) {
+  const x = W / 2;
+  const trunk = H * 0.05;
+  const tierH = (H - trunk) / (tiers + 0.5);
+  const left: Array<[number, number]> = [
+    [x - W * 0.03, H],
+    [x - W * 0.03, H - trunk],
+  ];
+  for (let t = 0; t < tiers; t++) {
+    const k = t / tiers;
+    const hw = (W / 2) * Math.pow(1 - k, 0.92) * (0.9 + rnd() * 0.18);
+    const yb = H - trunk - t * tierH;
+    left.push([x - hw, yb + tierH * 0.18]);
+    left.push([x - hw * 0.3, yb - tierH * 0.72]);
+  }
+  const right = left.map(([px, py]) => [2 * x - px, py] as [number, number]).reverse();
+  return 'M' + [...left, [x, 0] as [number, number], ...right].map(([px, py]) => `${px.toFixed(1)} ${py.toFixed(1)}`).join(' L') + ' Z';
+}
+
+/** A fern frond: leaflets along a curved stem, as one compound path. */
+function frond(baseX: number, H: number, lean: number, length: number) {
+  const pts = 13;
+  let d = '';
+  for (let i = 1; i <= pts; i++) {
+    const t = i / pts;
+    const x = baseX + lean * t * t * length;
+    const y = H - length * t;
+    const size = (1 - t) * 15 + 4;
+    for (const side of [-1, 1]) {
+      const tx = x + side * size * 1.6;
+      const ty = y - size * 0.55;
+      d += `M${x.toFixed(1)} ${y.toFixed(1)} Q${(x + side * size * 0.9).toFixed(1)} ${(y - size * 0.95).toFixed(1)} ${tx.toFixed(1)} ${ty.toFixed(1)} Q${(x + side * size * 0.9).toFixed(1)} ${(y + size * 0.15).toFixed(1)} ${x.toFixed(1)} ${y.toFixed(1)} Z `;
+    }
+  }
+  // stem
+  d += `M${baseX - 1.4} ${H} Q${(baseX + lean * length * 0.3).toFixed(1)} ${(H - length * 0.55).toFixed(1)} ${(baseX + lean * length).toFixed(1)} ${(H - length).toFixed(1)} L${(baseX + lean * length + 1.2).toFixed(1)} ${(H - length).toFixed(1)} Q${(baseX + lean * length * 0.3 + 2).toFixed(1)} ${(H - length * 0.55).toFixed(1)} ${baseX + 1.4} ${H} Z`;
+  return d;
+}
+const fernH = 220;
+const fern = [frond(110, fernH, -0.55, 170), frond(118, fernH, -0.15, 205), frond(124, fernH, 0.25, 190), frond(130, fernH, 0.6, 150), frond(100, fernH, -0.9, 120)].join(' ');
+const pineA = pine(140, 460, 10);
+const pineB = pine(120, 400, 9);
 ---
 
-<section id="home" data-parallax-root class="grain relative isolate flex min-h-[100svh] touch-pan-y flex-col overflow-hidden">
+<section id="home" data-parallax-root class="grain relative isolate flex min-h-[100svh] touch-pan-y flex-col overflow-hidden" data-hero>
   <BotanicalBackdrop photo={heroBackdrop} />
 
-  <div class="relative z-10 mx-auto flex w-full max-w-7xl flex-1 flex-col items-center justify-center px-4 pt-28 pb-10 text-center">
+  <div class="relative z-10 mx-auto flex w-full max-w-[90rem] flex-1 flex-col items-center justify-center px-4 pt-28 pb-10 text-center">
     <!-- the main 3D clover is positioned on this box -->
-    <div data-clover-anchor class="intro size-[clamp(110px,26vw,220px)]" aria-hidden="true" style="--d:.1s"></div>
+    <div data-clover-anchor class="intro size-[clamp(90px,20vw,190px)]" aria-hidden="true" style="--d:.1s"></div>
 
-    <h1 class="hero-name intro pointer-events-none relative z-0 mt-2 font-extrabold select-none" style="--d:.2s">
-      <span aria-hidden="true">{site.displayName}</span>
-      <span class="sr-only">{site.name}</span>
-    </h1>
+    <!-- depth planes: name (mid) + foreground plants (near) -->
+    <div class="name-stage intro relative mt-4" data-name-stage style="--d:.2s">
+      <h1 class="hero-name depth" style="--depth:0.35">
+        <span class="sr-only">{site.name}</span>
+        <span aria-hidden="true" class="word">{first}</span>
+        <span aria-hidden="true" class="word word-2">{last}</span>
+      </h1>
 
-    <div class="intro relative z-10 mt-10 flex flex-wrap items-center justify-center gap-3" style="--d:.45s">
+      <div class="fg-wrap" data-parallax="-0.12" aria-hidden="true">
+        <div class="depth fg" style="--depth:1.35">
+          <svg class="fg-pine fg-pine-l" viewBox="0 0 140 460" preserveAspectRatio="xMidYMax meet"><path d={pineA} /></svg>
+          <svg class="fg-pine fg-pine-l2" viewBox="0 0 120 400" preserveAspectRatio="xMidYMax meet"><path d={pineB} /></svg>
+          <svg class="fg-pine fg-pine-r" viewBox="0 0 140 460" preserveAspectRatio="xMidYMax meet"><path d={pineA} /></svg>
+          <svg class="fg-fern fg-fern-a" viewBox={`0 0 240 ${fernH}`} preserveAspectRatio="xMidYMax meet"><path d={fern} /></svg>
+          <svg class="fg-fern fg-fern-b" viewBox={`0 0 240 ${fernH}`} preserveAspectRatio="xMidYMax meet"><path d={fern} /></svg>
+        </div>
+      </div>
+    </div>
+
+    <div class="intro relative z-20 mt-12 flex flex-wrap items-center justify-center gap-3" style="--d:.45s">
       <a href="/albums" class="btn btn-primary" data-press>
         Explore Albums
         <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
@@ -28,7 +99,7 @@ const heroBackdrop = getBackdrop('hero');
     </div>
   </div>
 
-  <a href="#albums" class="scroll-cue-wrap relative z-10 mx-auto mb-8 flex flex-col items-center gap-2 text-xs text-ink-mute" aria-label="Scroll to albums">
+  <a href="#albums" class="scroll-cue-wrap relative z-20 mx-auto mb-8 flex flex-col items-center gap-2 text-xs text-ink-mute" aria-label="Scroll to albums">
     <span class="scroll-cue block h-10 w-px bg-gradient-to-b from-[var(--ink-mute)] to-transparent"></span>
   </a>
 
@@ -42,17 +113,144 @@ const heroBackdrop = getBackdrop('hero');
   .intro {
     animation: fade-up 1.1s cubic-bezier(0.2, 0.7, 0.2, 1) var(--d, 0s) backwards;
   }
+
+  /* ---------- depth planes ---------- */
+  .name-stage {
+    --px: 0;
+    --py: 0;
+    isolation: isolate;
+  }
+  .depth {
+    transform: translate3d(calc(var(--px) * var(--depth) * 16px), calc(var(--py) * var(--depth) * 9px), 0);
+    will-change: transform;
+  }
+
   .hero-name {
-    font-size: clamp(6rem, 30vw, 19rem);
-    line-height: 0.82;
-    letter-spacing: -0.06em;
-    background: linear-gradient(180deg, var(--ink) 35%, color-mix(in oklab, var(--ink) 55%, var(--mint)) 100%);
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    font-weight: 800;
+    font-size: clamp(4.2rem, 21vw, 6.5rem);
+    line-height: 0.84;
+    letter-spacing: -0.05em;
+    pointer-events: none;
+    user-select: none;
+  }
+  @media (min-width: 768px) {
+    .hero-name {
+      flex-direction: row;
+      gap: 0.22em;
+      font-size: clamp(4.5rem, 10.6vw, 11.5rem);
+    }
+  }
+  .word {
+    display: block;
+    padding-right: 0.05em; /* keep the last letter from clipping with negative tracking */
+    background: linear-gradient(180deg, var(--ink) 30%, color-mix(in oklab, var(--ink) 50%, var(--leaf)) 100%);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
-    filter: drop-shadow(0 20px 50px color-mix(in oklab, var(--bg) 70%, transparent));
-    padding-right: 0.06em; /* keep the last letter from clipping with negative tracking */
+    filter: drop-shadow(0 18px 40px color-mix(in oklab, var(--bg) 75%, transparent));
   }
+  .word-2 {
+    background: linear-gradient(180deg, var(--sun) 0%, color-mix(in oklab, var(--sun) 40%, var(--leaf)) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+  }
+  :global([data-theme='light']) .word-2 {
+    background: linear-gradient(180deg, #2f8a2a 0%, #1f6b3d 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+  }
+
+  /* ---------- foreground plants (in front of the letters) ---------- */
+  .fg-wrap {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+  }
+  .fg {
+    position: absolute;
+    inset: 0;
+    --fg: #020d06;
+    fill: var(--fg);
+    /* faint light-green rim light: the silhouettes read as sitting IN FRONT of the letters */
+    filter: blur(0.5px) drop-shadow(0 0 1.5px rgb(185 242 124 / 0.55)) drop-shadow(0 0 14px rgb(0 0 0 / 0.45));
+  }
+  :global([data-theme='light']) .fg {
+    --fg: #245c34;
+    filter: blur(0.5px);
+    opacity: 0.94;
+  }
+  .fg svg {
+    position: absolute;
+    overflow: visible;
+  }
+  /* tall pines rising from below, crossing the first and last letters */
+  .fg-pine {
+    width: auto;
+  }
+  .fg-pine-l {
+    left: -6%;
+    bottom: -150%;
+    height: 290%;
+  }
+  .fg-pine-l2 {
+    left: 3%;
+    bottom: -170%;
+    height: 200%;
+    opacity: 0.9;
+  }
+  .fg-pine-r {
+    right: -7%;
+    bottom: -140%;
+    height: 270%;
+    transform: scaleX(-1);
+  }
+  /* fern fronds brushing the bottoms of a few letters */
+  .fg-fern {
+    bottom: -16%;
+    height: 50%;
+    width: auto;
+  }
+  .fg-fern-a {
+    left: 27%;
+  }
+  .fg-fern-b {
+    right: 24%;
+    transform: scaleX(-1);
+    height: 42%;
+  }
+  @media (max-width: 767px) {
+    /* stacked name: keep overlaps light so both words stay effortless to read */
+    .fg-pine-l {
+      left: -33%;
+      height: 190%;
+      bottom: -100%;
+    }
+    .fg-pine-l2 {
+      display: none;
+    }
+    .fg-pine-r {
+      right: -33%;
+      height: 175%;
+      bottom: -92%;
+    }
+    .fg-fern {
+      height: 30%;
+      bottom: -10%;
+    }
+    .fg-fern-a {
+      left: 12%;
+    }
+    .fg-fern-b {
+      right: 10%;
+    }
+  }
+
   .scroll-cue {
     animation: cue 2.4s ease-in-out infinite;
     transform-origin: top;
@@ -72,3 +270,44 @@ const heroBackdrop = getBackdrop('hero');
     }
   }
 </style>
+
+<script>
+  // Pointer-driven depth: each plane drifts by its own --depth factor (mouse + touch drag).
+  function setup() {
+    const hero = document.querySelector<HTMLElement>('[data-hero]');
+    const stage = document.querySelector<HTMLElement>('[data-name-stage]');
+    if (!hero || !stage || stage.dataset.bound) return;
+    stage.dataset.bound = '1';
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    let tx = 0;
+    let ty = 0;
+    let x = 0;
+    let y = 0;
+    let raf = 0;
+    const tick = () => {
+      x += (tx - x) * 0.08;
+      y += (ty - y) * 0.08;
+      stage.style.setProperty('--px', x.toFixed(3));
+      stage.style.setProperty('--py', y.toFixed(3));
+      raf = Math.abs(tx - x) + Math.abs(ty - y) > 0.002 ? requestAnimationFrame(tick) : 0;
+    };
+    const onMove = (cx: number, cy: number) => {
+      tx = (cx / innerWidth) * 2 - 1;
+      ty = (cy / innerHeight) * 2 - 1;
+      raf ||= requestAnimationFrame(tick);
+    };
+    const pm = (e: PointerEvent) => onMove(e.clientX, e.clientY);
+    const tm = (e: TouchEvent) => e.touches[0] && onMove(e.touches[0].clientX, e.touches[0].clientY);
+    addEventListener('pointermove', pm, { passive: true });
+    hero.addEventListener('touchmove', tm, { passive: true });
+    document.addEventListener(
+      'astro:before-swap',
+      () => {
+        removeEventListener('pointermove', pm);
+        cancelAnimationFrame(raf);
+      },
+      { once: true },
+    );
+  }
+  document.addEventListener('astro:page-load', setup);
+</script>

@@ -40,8 +40,8 @@ const DEW: Array<[leaf: number, x: number, y: number, r: number]> = [
 ];
 
 const PALETTE: Record<ThemeName, { shell: string; core: string; emissive: string; stem: string; heart: string }> = {
-  dark: { shell: '#d6e4d6', core: '#3d5c4a', emissive: '#4f7a62', stem: '#4a6b55', heart: '#d48c6c' },
-  light: { shell: '#f4f8f3', core: '#5b7d66', emissive: '#6f978a', stem: '#5d7f68', heart: '#b0583a' },
+  dark: { shell: '#c8f7c0', core: '#14683a', emissive: '#2e9e5b', stem: '#1f7a45', heart: '#f7e35a' },
+  light: { shell: '#eefee6', core: '#1f8a4c', emissive: '#3fbf6a', stem: '#2a7d47', heart: '#f2d72e' },
 };
 
 export function CloverSculpture({ theme }: { theme: ThemeName }) {

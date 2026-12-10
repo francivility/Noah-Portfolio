@@ -10,95 +10,97 @@
 /* ------------------------------------------------------------------ */
 /*  Design tokens                                                     */
 /* ------------------------------------------------------------------ */
-/* Editorial botanical palette — espresso/charcoal & alabaster bases; dusty sage, mist slate-blue,
-   terracotta clay, lavender mist and slate-teal accents. No gold anywhere. */
+/* Palette — strictly light & dark shades of GREEN and YELLOW, with off-white and deep forest-green
+   text. (The album reader uses its own neutral black/white palette — see books.css.) */
 :root,
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --bg: #141210;
-  --bg-2: #1b1815;
-  --bg-3: #23201c;
-  --ink: #f3ede4;
-  --ink-soft: rgb(243 237 228 / 0.76);
-  --ink-mute: rgb(243 237 228 / 0.5);
-  --line: rgb(255 255 255 / 0.1);
-  --line-strong: rgb(255 255 255 / 0.18);
+  --bg: #07140d; /* deep forest */
+  --bg-2: #0b1d13;
+  --bg-3: #10271a;
+  --ink: #f3fbf0; /* crisp off-white */
+  --ink-soft: rgb(243 251 240 / 0.78);
+  --ink-mute: rgb(243 251 240 / 0.54);
+  --line: rgb(220 245 210 / 0.12);
+  --line-strong: rgb(220 245 210 / 0.2);
 
-  --glass: rgb(42 38 34 / 0.5);
-  --glass-strong: rgb(31 28 25 / 0.74);
-  --glass-border: rgb(255 255 255 / 0.1);
-  --glass-glow: inset 0 1px 0 rgb(255 255 255 / 0.08), inset 0 0 48px rgb(157 178 199 / 0.04);
+  --glass: rgb(18 48 30 / 0.5);
+  --glass-strong: rgb(11 32 20 / 0.76);
+  --glass-border: rgb(220 245 210 / 0.13);
+  --glass-glow: inset 0 1px 0 rgb(240 255 230 / 0.09), inset 0 0 48px rgb(185 242 124 / 0.04);
   --glass-shadow: 0 24px 60px -20px rgb(0 0 0 / 0.6);
-  --surface: #211e1b;
-  --surface-2: #2a2622;
+  --surface: #0f2618;
+  --surface-2: #163322;
 
-  --mint: #a8bfa3; /* dusty sage — primary accent */
-  --sage: #a8bfa3;
-  --emerald: #6f978a; /* deep sage-teal — glows */
-  --clay: #d48c6c; /* terracotta */
-  --slate: #9db2c7; /* mist slate-blue */
-  --lavender: #bdb6da; /* lavender mist */
-  --teal: #86b5b0; /* muted slate-teal */
-  --fog: rgb(190 200 210 / 0.14);
+  --mint: #8ff0b8; /* mint green */
+  --emerald: #2e9e5b; /* forest green */
+  --leaf: #b9f27c; /* luminous light green */
+  --lime: #e6f59a; /* soft pale yellow-green */
+  --sun: #f7e35a; /* bright yellow */
+  --sun-ink: #f7e35a; /* yellow used as text */
+  --hl-a: #f7e35a;
+  --hl-b: #b9f27c;
+  --fog: rgb(185 242 160 / 0.14);
 
-  --btn-ink: #1b1815;
-  --btn-bg: linear-gradient(135deg, #f3ede4 0%, #e2e2de 50%, #c9d3dc 100%);
+  --btn-ink: #07140d;
+  --btn-bg: linear-gradient(135deg, #fff6b0 0%, #f7e35a 35%, #b9f27c 75%, #8ff0b8 100%);
 
-  --clover-a: #d3e0cf;
-  --clover-b: #7f9f86;
-  --clover-vein: rgb(20 18 16 / 0.35);
-  --clover-core: #d48c6c;
+  --clover-a: #d4f7b0;
+  --clover-b: #2e9e5b;
+  --clover-vein: rgb(7 20 13 / 0.35);
+  --clover-core: #f7e35a;
 
-  --hill-1: #2a2e30;
-  --hill-2: #222628;
-  --hill-3: #1b1e20;
-  --hill-4: #141618;
-  --sky-top: #141210;
-  --sky-bottom: #1e2327;
+  --hill-1: #12341f;
+  --hill-2: #0d2918;
+  --hill-3: #0a2013;
+  --hill-4: #06160d;
+  --sky-top: #07140d;
+  --sky-bottom: #10301d;
 }
 
 :root[data-theme="light"] {
   color-scheme: light;
-  --bg: #f6f2eb;
-  --bg-2: #ede7dd;
-  --bg-3: #e3dccf;
-  --ink: #1e1a17;
-  --ink-soft: rgb(30 26 23 / 0.76);
-  --ink-mute: rgb(30 26 23 / 0.54);
-  --line: rgb(30 26 23 / 0.1);
-  --line-strong: rgb(30 26 23 / 0.18);
+  --bg: #f8fcf3; /* crisp green-white */
+  --bg-2: #eef7e6;
+  --bg-3: #e2f0d6;
+  --ink: #0b2e1a; /* deep forest-green text */
+  --ink-soft: rgb(11 46 26 / 0.78);
+  --ink-mute: rgb(11 46 26 / 0.56);
+  --line: rgb(11 46 26 / 0.11);
+  --line-strong: rgb(11 46 26 / 0.2);
 
-  --glass: rgb(255 255 255 / 0.6);
-  --glass-strong: rgb(255 255 255 / 0.78);
-  --glass-border: rgb(255 255 255 / 0.75);
-  --glass-glow: inset 0 1px 0 rgb(255 255 255 / 0.9), inset 0 0 40px rgb(255 255 255 / 0.35);
-  --glass-shadow: 0 24px 60px -24px rgb(60 50 40 / 0.22);
-  --surface: #fffdf9;
-  --surface-2: #f1ece4;
+  --glass: rgb(255 255 255 / 0.62);
+  --glass-strong: rgb(255 255 255 / 0.8);
+  --glass-border: rgb(255 255 255 / 0.85);
+  --glass-glow: inset 0 1px 0 rgb(255 255 255 / 0.95), inset 0 0 40px rgb(255 255 255 / 0.4);
+  --glass-shadow: 0 24px 60px -24px rgb(20 70 35 / 0.2);
+  --surface: #ffffff;
+  --surface-2: #f2f9ec;
 
-  --mint: #557a60;
-  --sage: #557a60;
-  --emerald: #6b8f7e;
-  --clay: #b0583a;
-  --slate: #4d6680;
-  --lavender: #6c64a0;
-  --teal: #3b7c78;
-  --fog: rgb(255 255 255 / 0.55);
+  --mint: #1f7a45;
+  --emerald: #2e9e5b;
+  --leaf: #3f8f2f;
+  --lime: #6f9a12;
+  --sun: #f2d72e; /* yellow for fills, glows and badges */
+  --sun-ink: #1d5e2f; /* readable text next to yellow */
+  --hl-a: #2f8a2a;
+  --hl-b: #1f7a45;
+  --fog: rgb(255 255 245 / 0.6);
 
-  --btn-ink: #f6f2eb;
-  --btn-bg: linear-gradient(135deg, #2a2522 0%, #3c4652 100%);
+  --btn-ink: #fdfff5;
+  --btn-bg: linear-gradient(135deg, #0b2e1a 0%, #1f6b3d 60%, #2e9e5b 100%);
 
-  --clover-a: #93b39a;
-  --clover-b: #4f6f59;
+  --clover-a: #6fcf7a;
+  --clover-b: #1f6b3d;
   --clover-vein: rgb(255 255 255 / 0.45);
-  --clover-core: #b0583a;
+  --clover-core: #f2d72e;
 
-  --hill-1: #dad9d1;
-  --hill-2: #c6cbc4;
-  --hill-3: #aab4ad;
-  --hill-4: #8b9891;
-  --sky-top: #f6f2eb;
-  --sky-bottom: #e6e6e0;
+  --hill-1: #dff0cf;
+  --hill-2: #c4e3ad;
+  --hill-3: #a2cf86;
+  --hill-4: #7cb565;
+  --sky-top: #f8fcf3;
+  --sky-bottom: #eef8dc;
 }
 
 @theme inline {
@@ -111,12 +113,11 @@
   --color-ink-mute: var(--ink-mute);
   --color-line: var(--line);
   --color-mint: var(--mint);
-  --color-clay: var(--clay);
+  --color-sun: var(--sun);
   --color-emerald: var(--emerald);
-  --color-sage: var(--sage);
-  --color-slate: var(--slate);
-  --color-lavender: var(--lavender);
-  --color-teal: var(--teal);
+  --color-sage: var(--mint);
+  --color-leaf: var(--leaf);
+  --color-lime: var(--lime);
   --font-serif: "Instrument Serif", ui-serif, Georgia, serif;
 }
 
@@ -185,7 +186,7 @@ html.theme-vt::view-transition-new(root) {
     color: var(--mint);
   }
   .hl-warm {
-    background: linear-gradient(100deg, var(--clay), color-mix(in oklab, var(--clay) 45%, var(--lavender)));
+    background: linear-gradient(100deg, var(--hl-a), var(--hl-b));
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;

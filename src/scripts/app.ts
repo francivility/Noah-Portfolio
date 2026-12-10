@@ -15,7 +15,7 @@ const currentTheme = (): Theme => (root().dataset.theme === 'light' ? 'light' : 
 function applyTheme(t: Theme, doc: Document = document) {
   doc.documentElement.dataset.theme = t;
   doc.documentElement.classList.add('js');
-  doc.querySelector('meta[name="theme-color"]')?.setAttribute('content', t === 'light' ? '#F6F2EB' : '#141210');
+  doc.querySelector('meta[name="theme-color"]')?.setAttribute('content', t === 'light' ? '#F8FCF3' : '#07140D');
 }
 
 // Keep the theme on the incoming document so there is no flash during navigation.

@@ -1,5 +1,8 @@
 /* ======================================================================
-   3D photo books — shelf, viewer, materials, decorative frames
+   3D photo books
+   - Shelf + covers: site palette (forest-green linen, pale-yellow lettering).
+   - Reader (.pb-overlay): its OWN uniform neutral palette — matte black (dark theme) or pure
+     white (light theme). Identical for every album; nothing competes with the photographs.
    ====================================================================== */
 
 /* ---------------- shelf book ---------------- */
@@ -61,7 +64,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(90deg, rgb(0 0 0 / 0.35), transparent 30%, transparent 70%, rgb(0 0 0 / 0.35)), #1f1a17;
+  background: linear-gradient(90deg, rgb(0 0 0 / 0.35), transparent 30%, transparent 70%, rgb(0 0 0 / 0.35)), #0b2716;
 }
 .sb-spine span {
   writing-mode: vertical-rl;
@@ -77,7 +80,7 @@
   top: 5px;
   bottom: 5px;
   transform: rotateY(90deg) translateZ(calc(var(--w) / 2 - 5px));
-  background: repeating-linear-gradient(90deg, #f4f0e6 0 1px, #d8d1c1 1px 2px);
+  background: repeating-linear-gradient(90deg, #fbfdf9 0 1px, #dbe6d6 1px 2px);
 }
 .sb-top {
   height: calc(var(--t) - 4px);
@@ -85,7 +88,7 @@
   left: 3px;
   right: 5px;
   transform: rotateX(90deg) translateZ(calc(var(--h) / 2 - 4px));
-  background: repeating-linear-gradient(0deg, #f4f0e6 0 1px, #d8d1c1 1px 2px);
+  background: repeating-linear-gradient(0deg, #fbfdf9 0 1px, #dbe6d6 1px 2px);
 }
 .sb-sheen {
   position: absolute;
@@ -110,7 +113,7 @@
   width: var(--w);
   height: var(--h);
   border-radius: 6px 14px 14px 6px;
-  border: 1.5px dashed color-mix(in oklab, var(--mint) 28%, transparent);
+  border: 1.5px dashed color-mix(in oklab, var(--mint) 30%, transparent);
   background: color-mix(in oklab, var(--glass) 60%, transparent);
   -webkit-backdrop-filter: blur(10px);
   backdrop-filter: blur(10px);
@@ -136,39 +139,32 @@
   }
 }
 
-/* ---------------- materials ---------------- */
+/* ---------------- cover materials (site palette) ---------------- */
 .pb-cloth {
   background:
     repeating-linear-gradient(0deg, rgb(255 255 255 / 0.025) 0 1px, transparent 1px 3px),
-    repeating-linear-gradient(90deg, rgb(0 0 0 / 0.05) 0 1px, transparent 1px 3px),
-    radial-gradient(120% 80% at 30% 20%, #3b342e 0%, #2a2420 60%, #1f1b18 100%);
+    repeating-linear-gradient(90deg, rgb(0 0 0 / 0.06) 0 1px, transparent 1px 3px),
+    radial-gradient(120% 80% at 30% 20%, #1c5a35 0%, #113d24 60%, #0a2a18 100%);
 }
 .pb-window {
   border-radius: 3px;
   box-shadow:
     0 0 0 1px rgb(0 0 0 / 0.4),
-    0 0 0 4px rgb(201 211 220 / 0.28),
+    0 0 0 4px rgb(185 242 124 / 0.28),
     0 10px 24px -10px rgb(0 0 0 / 0.7);
 }
 .pb-foil {
-  color: #eee7dc; /* ivory blind-emboss (no gold foil) */
-  text-shadow: 0 1px 0 rgb(0 0 0 / 0.55), 0 -1px 0 rgb(255 255 255 / 0.06);
-}
-.pb-endpaper {
-  background: radial-gradient(circle at 50% 45%, #f7f3ec 0%, #ebe4d9 100%);
+  color: #fff6b0; /* pale yellow lettering */
+  text-shadow: 0 1px 0 rgb(0 0 0 / 0.55);
 }
 
-/* ---------------- decorative frame (mist-slate filigree + clover corners) ---------------- */
+/* cover-only ornament: light-green filigree + clover corners (never on photographs) */
 .pb-ornate {
-  --g: #c9d3dc; /* mist-slate filigree (no gold) */
+  --g: #b9f27c;
   position: absolute;
   inset: 0;
   pointer-events: none;
   z-index: 3;
-  --in: clamp(8px, 2.2%, 16px);
-  --cs: clamp(30px, 7%, 64px);
-}
-.pb-ornate--cover {
   --in: 7%;
   --cs: 18%;
 }
@@ -177,7 +173,6 @@
   inset: var(--in);
   border: 1px solid color-mix(in oklab, var(--g) 70%, transparent);
   border-radius: 4px;
-  box-shadow: 0 0 0 0.5px rgb(0 0 0 / 0.15);
 }
 .pb-rule--inner {
   inset: calc(var(--in) + 5px);
@@ -187,7 +182,7 @@
   position: absolute;
   width: var(--cs);
   height: var(--cs);
-  filter: drop-shadow(0 0 5px rgb(0 0 0 / 0.35)) drop-shadow(0 0 6px rgb(157 178 199 / 0.4));
+  filter: drop-shadow(0 0 5px rgb(0 0 0 / 0.35));
 }
 .pb-corner-tl {
   top: calc(var(--in) - var(--cs) * 0.12);
@@ -218,19 +213,61 @@
   opacity: 0.7;
 }
 .pb-corner .d {
-  fill: var(--g);
+  fill: #f7e35a;
 }
 .pb-corner .l {
-  fill: #8fae95;
-  stroke: #edf2ea;
+  fill: #2e9e5b;
+  stroke: #d4f7b0;
   stroke-width: 2.5;
 }
 
-/* ---------------- viewer ---------------- */
+/* ======================================================================
+   Reader — uniform neutral palette (no green/yellow tints, same for every album)
+   ====================================================================== */
+.pb-overlay {
+  --pb-scrim: #0b0b0b;
+  --pb-page: #141414;
+  --pb-crease: 0.42;
+  /* neutralise every site token used by the reader chrome */
+  --ink: #f5f5f5;
+  --ink-soft: rgb(245 245 245 / 0.74);
+  --ink-mute: rgb(245 245 245 / 0.5);
+  --line: rgb(255 255 255 / 0.14);
+  --line-strong: rgb(255 255 255 / 0.24);
+  --mint: #f5f5f5;
+  --glass: rgb(255 255 255 / 0.07);
+  --glass-strong: rgb(255 255 255 / 0.1);
+  --glass-border: rgb(255 255 255 / 0.14);
+  --glass-glow: inset 0 1px 0 rgb(255 255 255 / 0.06);
+  --glass-shadow: 0 10px 30px -12px rgb(0 0 0 / 0.6);
+  --btn-bg: #f5f5f5;
+  --btn-ink: #0b0b0b;
+  color: var(--ink);
+}
+[data-theme='light'] .pb-overlay {
+  --pb-scrim: #ffffff;
+  --pb-page: #ffffff;
+  --pb-crease: 0.22;
+  --ink: #111111;
+  --ink-soft: rgb(17 17 17 / 0.72);
+  --ink-mute: rgb(17 17 17 / 0.5);
+  --line: rgb(0 0 0 / 0.1);
+  --line-strong: rgb(0 0 0 / 0.2);
+  --mint: #111111;
+  --glass: rgb(0 0 0 / 0.04);
+  --glass-strong: rgb(0 0 0 / 0.06);
+  --glass-border: rgb(0 0 0 / 0.1);
+  --glass-glow: none;
+  --glass-shadow: 0 8px 24px -14px rgb(0 0 0 / 0.25);
+  --btn-bg: #111111;
+  --btn-ink: #ffffff;
+}
+.pb-overlay .glass {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
 .pb-scrim {
-  background: color-mix(in oklab, var(--bg) 88%, transparent);
-  -webkit-backdrop-filter: blur(14px);
-  backdrop-filter: blur(14px);
+  background: var(--pb-scrim);
   opacity: 0;
   transition: opacity 0.6s ease;
 }
@@ -264,6 +301,8 @@
   transform-style: preserve-3d;
   transition: transform 750ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
+
+/* a leaf = hinge half + outer half (the outer half bends during the turn) */
 .pb-leaf {
   position: absolute;
   top: 0;
@@ -272,8 +311,47 @@
   height: 100%;
   transform-origin: left center;
   transform-style: preserve-3d;
-  transition: transform 900ms cubic-bezier(0.645, 0.045, 0.355, 1);
+  transition: transform 1000ms cubic-bezier(0.645, 0.045, 0.355, 1);
   will-change: transform;
+}
+.pb-seg {
+  position: absolute;
+  top: 0;
+  width: 50%;
+  height: 100%;
+  transform-style: preserve-3d;
+}
+.pb-seg-in {
+  left: 0;
+}
+.pb-seg-out {
+  left: calc(50% - 1px); /* 1px overlap hides the seam between the two halves */
+  width: calc(50% + 1px);
+  transform-origin: 1px 50%;
+}
+.pb-leaf.turn-fwd .pb-seg-out {
+  animation: curl-fwd 1000ms cubic-bezier(0.45, 0.05, 0.35, 1) var(--turn-delay, 0ms) both;
+}
+.pb-leaf.turn-back .pb-seg-out {
+  animation: curl-back 1000ms cubic-bezier(0.45, 0.05, 0.35, 1) var(--turn-delay, 0ms) both;
+}
+@keyframes curl-fwd {
+  0%,
+  100% {
+    transform: rotateY(0deg);
+  }
+  45% {
+    transform: rotateY(-32deg);
+  }
+}
+@keyframes curl-back {
+  0%,
+  100% {
+    transform: rotateY(0deg);
+  }
+  45% {
+    transform: rotateY(32deg);
+  }
 }
 .pb-face {
   position: absolute;
@@ -281,68 +359,115 @@
   -webkit-backface-visibility: hidden;
   backface-visibility: hidden;
   overflow: hidden;
-  background: #171513;
-  box-shadow: 0 30px 60px -28px rgb(0 0 0 / 0.75);
-}
-.pb-front {
-  border-radius: 0 8px 8px 0;
+  background: var(--pb-page);
 }
 .pb-back {
   transform: rotateY(180deg);
-  border-radius: 8px 0 0 8px;
+}
+/* rounded outer corners only */
+.pb-seg-out .pb-front {
+  border-radius: 0 6px 6px 0;
+}
+.pb-seg-out .pb-back {
+  border-radius: 6px 0 0 6px;
+}
+.pb-slice {
+  position: absolute;
+  top: 0;
+  width: 200%;
+  height: 100%;
 }
 .pb-face-inner {
   position: relative;
   width: 100%;
   height: 100%;
   container-type: size;
-  border-radius: inherit;
 }
-.pb-leaf.is-turning .pb-face-inner {
-  animation: turn-shade 900ms ease-in-out;
-}
-@keyframes turn-shade {
-  50% {
-    filter: brightness(0.75);
-  }
-}
-
-/* full-bleed photo canvas (spans both pages in spread mode; each face shows its half) */
-.pb-photo-face {
+.pb-page {
+  background: var(--pb-page);
   overflow: hidden;
 }
+/* paper shading that sweeps across the curling half */
+.pb-seg-out .pb-face::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(90deg, rgb(0 0 0 / 0.35), rgb(0 0 0 / 0) 55%, rgb(255 255 255 / 0.08));
+  opacity: 0;
+}
+.pb-seg-out .pb-back::after {
+  background: linear-gradient(270deg, rgb(0 0 0 / 0.35), rgb(0 0 0 / 0) 55%, rgb(255 255 255 / 0.08));
+}
+.pb-leaf.is-turning .pb-seg-out .pb-face::after {
+  animation: curl-shade 1000ms ease-in-out var(--turn-delay, 0ms);
+}
+@keyframes curl-shade {
+  45% {
+    opacity: 1;
+  }
+}
+/* page edges: soft shadow in the black reader, hairline + shadow in the white reader */
+.pb-leaf {
+  box-shadow: 0 24px 50px -26px rgb(0 0 0 / 0.7);
+}
+[data-theme='light'] .pb-overlay .pb-leaf {
+  box-shadow:
+    0 0 0 1px rgb(0 0 0 / 0.07),
+    0 22px 44px -24px rgb(0 0 0 / 0.28);
+}
+/* lift shadow under the turning leaf */
+/* while turning, the flat leaf outline would not follow the curl — shade the bending faces instead */
+.pb-overlay .pb-leaf.is-turning {
+  box-shadow: none;
+}
+.pb-leaf.is-turning .pb-face {
+  box-shadow: 0 30px 60px -24px rgb(0 0 0 / 0.45);
+}
+
+/* the centre crease / spine fold — on the spine side of every page */
+.pb-seg-in .pb-face::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 14%;
+  z-index: 2;
+  pointer-events: none;
+}
+.pb-seg-in .pb-front::before {
+  left: 0;
+  background: linear-gradient(
+    90deg,
+    rgb(0 0 0 / calc(var(--pb-crease) * 1.1)) 0%,
+    rgb(0 0 0 / calc(var(--pb-crease) * 0.45)) 12%,
+    rgb(0 0 0 / calc(var(--pb-crease) * 0.12)) 45%,
+    transparent 100%
+  );
+}
+.pb-seg-in .pb-back::before {
+  right: 0;
+  background: linear-gradient(
+    270deg,
+    rgb(0 0 0 / calc(var(--pb-crease) * 1.1)) 0%,
+    rgb(0 0 0 / calc(var(--pb-crease) * 0.45)) 12%,
+    rgb(0 0 0 / calc(var(--pb-crease) * 0.12)) 45%,
+    transparent 100%
+  );
+}
+
+/* raw photograph, whole and uncropped */
 .pb-canvas {
   position: absolute;
   top: 0;
   height: 100%;
-}
-.pb-bleed {
-  position: absolute;
-  inset: -6%;
-  width: 112%;
-  height: 112%;
-  object-fit: cover;
-  filter: blur(22px) saturate(1.25) brightness(0.7);
 }
 .pb-shot {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-}
-.pb-shot.object-contain {
-  filter: drop-shadow(0 14px 30px rgb(0 0 0 / 0.45));
-}
-/* the centre fold of a lay-flat spread */
-.pb-fold {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: calc(50% - 40px);
-  width: 80px;
-  pointer-events: none;
-  z-index: 2;
-  background: linear-gradient(90deg, transparent, rgb(0 0 0 / 0.18) 42%, rgb(0 0 0 / 0.32) 50%, rgb(255 255 255 / 0.06) 53%, transparent);
+  object-fit: contain;
 }
 
 .pb-nav {

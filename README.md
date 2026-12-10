@@ -100,7 +100,7 @@ Without credentials, the API answers with a clear message asking visitors to ema
 | Feature | File |
 | --- | --- |
 | Resume content (verbatim) | `src/data/site.ts` |
-| Hero: NOAH + main glass clover + dancing clover field | `src/components/Hero.astro`, `src/components/three/HeroClover.tsx`, `CloverSculpture.tsx` |
+| Hero: NOAH HAGAD on depth planes (trees behind and in front) + glass clovers | `src/components/Hero.astro`, `src/components/three/HeroClover.tsx`, `CloverSculpture.tsx` |
 | 3D photo books (shelf, empty slots, open/close, full-spread pages, swipe) | `src/components/albums/PhotoBook.tsx`, `src/styles/books.css` |
 | Featured shelf (home) / all albums (`/albums`) | `src/components/Albums.astro`, `src/pages/albums.astro` |
 | Contact section / form / API | `src/components/Contact.astro`, `ContactForm.astro`, `src/pages/api/contact.ts`, `src/lib/validate.ts` |
@@ -109,7 +109,7 @@ Without credentials, the API answers with a clear message asking visitors to ema
 | Site-wide glowing particles + drifting multi-tone leaves | `src/components/Ambient.astro` |
 | Minimal swaying corner grass tufts | `src/components/CornerTufts.astro` |
 | Photographer quotes carousel (after Featured Albums) | `src/components/QuotesCarousel.astro` |
-| Noah's signature closing quote | `src/components/Footer.astro` (`signature`) |
+| Noah's 3D animated closing quote | `src/components/ClosingQuote.astro` (used in the footer) |
 | Mist-slate filigree + clover corner frames | `src/components/OrnateFrame.astro` (pages), `Ornate` in `PhotoBook.tsx` (books) |
 | Portrait + resume layout | `src/components/About.astro` |
 | Photo discovery + EXIF | `src/lib/media.ts` |
@@ -132,11 +132,13 @@ npx astro add node --yes
 npm install nodemailer && npm install -D @types/nodemailer
 ```
 
-## Palette (no gold)
+## Palette
 
-Espresso/charcoal (dark) and alabaster/ivory (light) bases with editorial accents:
-dusty sage `--mint/--sage`, mist slate-blue `--slate`, terracotta clay `--clay`, lavender mist `--lavender`, slate-teal `--teal`.
-All tokens live at the top of `src/styles/global.css`. The 3D clover colors are in `CloverSculpture.tsx` and `HeroClover.tsx`.
+**Site:** strictly light and dark shades of **green and yellow**, with crisp off-white and deep forest-green text.
+The tokens (`--mint`, `--emerald`, `--leaf`, `--lime`, `--sun`, `--sun-ink`) live at the top of `src/styles/global.css`.
+Use `--sun-ink` whenever yellow is used as text: it stays yellow in dark mode and becomes deep green in light mode, so it stays readable.
+
+**Album reader:** its own uniform neutral palette, matte black (dark theme) or pure white (light theme), with no green or yellow tints. It is the same for every album (`src/styles/books.css`, `.pb-overlay`). Photographs are shown raw: whole, uncropped, with no frames or overlays.
 
 ## Quotes and their sources
 

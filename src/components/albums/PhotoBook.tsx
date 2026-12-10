@@ -9,9 +9,10 @@
  *           lay-flat photo book).
  *   phones / portrait tablets: every photo fills the entire page; the book slides/turns so the
  *           current page is centred.
- *   Photos whose shape matches the page fill edge-to-edge; others are shown whole on a blurred
- *   bleed of themselves (never cropped awkwardly). Mist-slate filigree + 5-leaf clover corners frame
- *   every spread. Navigate with ←/→, swipe, tap a side, or the buttons. Esc / ✕ closes.
+ *   Photos are shown RAW: whole, uncropped, with no frames or overlays, on a neutral page. The
+ *   reader has its own uniform black/white palette (identical for every album). Leaves are split into
+ *   a hinge half and an outer half that bends mid-turn for a realistic page-flip, and a crease
+ *   shadow runs down the spine. Navigate with ←/→, swipe, tap a side, or the buttons. Esc / ✕ closes.
  *
  * Content rule: only the album title, the photos and EXIF data from the files are displayed.
  */
@@ -39,7 +40,7 @@ type Face =
   | { kind: 'end' }
   | { kind: 'backCover' };
 
-const FLIP_MS = 900;
+const FLIP_MS = 1000;
 const MOVE_MS = 750;
 const reducedMotion = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -95,7 +96,7 @@ function Corner({ pos }: { pos: 'tl' | 'tr' | 'bl' | 'br' }) {
   );
 }
 
-/** Mist-slate double rule + clover flourishes in all four corners of its (positioned) parent. */
+/** Light-green double rule + clover flourishes for book COVERS only (never on photographs). */
 function Ornate({ className = '' }: { className?: string }) {
   return (
     <div className={`pb-ornate ${className}`} aria-hidden="true">
@@ -194,33 +195,27 @@ function ShelfSlot() {
 /* ------------------------------------------------------------------ */
 /* Viewer faces                                                        */
 /* ------------------------------------------------------------------ */
-function PhotoFace({ photo, half, areaAspect, load, hiRes }: { photo: Photo; half: 'L' | 'R' | 'full'; areaAspect: number; load: boolean; hiRes: boolean }) {
-  const a = photo.width / photo.height;
-  const fill = Math.abs(Math.log(a / areaAspect)) < 0.25; // close enough → fill edge to edge
+/** A raw photograph: shown whole (object-contain), untouched — no frame, overlay, blur or crop. */
+function PhotoFace({ photo, half, load, hiRes }: { photo: Photo; half: 'L' | 'R' | 'full'; load: boolean; hiRes: boolean }) {
   const canvas: CSSProperties = half === 'full' ? { left: 0, width: '100%' } : { left: half === 'R' ? '-100%' : 0, width: '200%' };
   return (
-    <div className="pb-face-inner pb-photo-face">
+    <div className="pb-face-inner pb-page">
       <div className="pb-canvas" style={canvas}>
         {load && (
-          <>
-            {!fill && <img src={photo.tiny} alt="" className="pb-bleed" draggable={false} />}
-            <img
-              src={hiRes ? photo.full : photo.src}
-              alt={half === 'R' ? '' : photo.alt}
-              className={`pb-shot ${fill ? 'object-cover' : 'object-contain'}`}
-              draggable={false}
-              decoding="async"
-            />
-          </>
+          <img
+            src={hiRes ? photo.full : photo.src}
+            alt={half === 'R' ? '' : photo.alt}
+            className="pb-shot"
+            draggable={false}
+            decoding="async"
+          />
         )}
-        <Ornate />
-        {half !== 'full' && <span className="pb-fold" aria-hidden="true" />}
       </div>
     </div>
   );
 }
 
-function FaceView({ face, album, load, areaAspect, hiRes }: { face: Face; album: Album; load: boolean; areaAspect: number; hiRes: boolean }) {
+function FaceView({ face, album, load, hiRes }: { face: Face; album: Album; load: boolean; hiRes: boolean }) {
   if (face.kind === 'cover')
     return (
       <div className="pb-face-inner">
@@ -236,12 +231,9 @@ function FaceView({ face, album, load, areaAspect, hiRes }: { face: Face; album:
     );
   if (face.kind === 'end')
     return (
-      <div className="pb-face-inner pb-endpaper relative grid place-items-center">
-        <CloverGlyph className="size-10 text-[#557a60]/40" />
-        <Ornate />
-      </div>
+      <div className="pb-face-inner pb-page" />
     );
-  return <PhotoFace photo={album.photos[face.i]} half={face.half} areaAspect={areaAspect} load={load} hiRes={hiRes} />;
+  return <PhotoFace photo={album.photos[face.i]} half={face.half} load={load} hiRes={hiRes} />;
 }
 
 /* ------------------------------------------------------------------ */
@@ -276,7 +268,6 @@ function BookViewer({ album, origin, onClosed, startPage }: { album: Album; orig
     pageW = Math.min(vw - 24, 560);
     pageH = Math.min(vh - 190, pageW * 1.85);
   }
-  const areaAspect = spreadMode ? (pageW * 2) / pageH : pageW / pageH;
 
   const faces = useMemo(() => (spreadMode ? spreadFaces(n) : pageFaces(n)), [spreadMode, n]);
   const leaves = faces.length / 2;
@@ -285,6 +276,7 @@ function BookViewer({ album, origin, onClosed, startPage }: { album: Album; orig
   const [closed, setClosed] = useState(true);
   const [p, setP] = useState(() => Math.min(n, Math.max(1, startPage ?? 1))); // current photo (1-based)
   const [turning, setTurning] = useState<Set<number>>(new Set());
+  const [turnDir, setTurnDir] = useState<'fwd' | 'back'>('fwd');
   const [seen, setSeen] = useState<Set<number>>(new Set([0, 1]));
   const stage = useRef<HTMLDivElement>(null);
   const closeBtn = useRef<HTMLButtonElement>(null);
@@ -313,6 +305,7 @@ function BookViewer({ album, origin, onClosed, startPage }: { album: Album; orig
     const s = new Set<number>();
     for (let i = Math.min(a, flipped); i < Math.max(a, flipped); i++) s.add(i);
     setTurning(s);
+    setTurnDir(flipped > a ? 'fwd' : 'back');
     const id = setTimeout(() => setTurning(new Set()), FLIP_MS + 80 * s.size);
     return () => clearTimeout(id);
   }, [flipped]);
@@ -466,18 +459,39 @@ function BookViewer({ album, origin, onClosed, startPage }: { album: Album; orig
               return (
                 <div
                   key={`${spreadMode ? 's' : 'p'}-${j}`}
-                  className={`pb-leaf ${isTurning ? 'is-turning' : ''}`}
+                  className={`pb-leaf ${isTurning ? `is-turning turn-${turnDir}` : ''}`}
                   style={{
                     transform: `translateZ(${z + (isTurning ? 2 : 0)}px) rotateY(${isFlipped ? -180 : 0}deg)`,
                     zIndex: isTurning ? 500 : isFlipped ? 100 + j : 100 + (leaves - j),
                     transitionDelay: `${delay}ms`,
+                    ['--turn-delay' as string]: `${delay}ms`,
                   }}
                 >
-                  <div className="pb-face pb-front">
-                    <FaceView face={front} album={album} load={faceLoaded(front)} areaAspect={areaAspect} hiRes={spreadMode} />
+                  {/* hinge half */}
+                  <div className="pb-seg pb-seg-in">
+                    <div className="pb-face pb-front">
+                      <div className="pb-slice" style={{ left: 0 }}>
+                        <FaceView face={front} album={album} load={faceLoaded(front)} hiRes={spreadMode} />
+                      </div>
+                    </div>
+                    <div className="pb-face pb-back">
+                      <div className="pb-slice" style={{ left: '-100%' }}>
+                        <FaceView face={back} album={album} load={faceLoaded(back)} hiRes={spreadMode} />
+                      </div>
+                    </div>
                   </div>
-                  <div className="pb-face pb-back">
-                    <FaceView face={back} album={album} load={faceLoaded(back)} areaAspect={areaAspect} hiRes={spreadMode} />
+                  {/* outer half — bends as the page turns, so the paper curls instead of swinging stiffly */}
+                  <div className="pb-seg pb-seg-out">
+                    <div className="pb-face pb-front">
+                      <div className="pb-slice" style={{ left: '-100%' }}>
+                        <FaceView face={front} album={album} load={faceLoaded(front)} hiRes={spreadMode} />
+                      </div>
+                    </div>
+                    <div className="pb-face pb-back">
+                      <div className="pb-slice" style={{ left: 0 }}>
+                        <FaceView face={back} album={album} load={faceLoaded(back)} hiRes={spreadMode} />
+                      </div>
+                    </div>
                   </div>
                 </div>
               );
